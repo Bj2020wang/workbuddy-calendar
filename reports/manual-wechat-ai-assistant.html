@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="docx-page-size" content="A4">
+<title>用个人微信搭建你的 AI 私人事务助理</title>
+<style>
+:root {
+  /* Typography */
+  --fs-cover-title: 30pt;
+  --fs-cover-sub: 14pt;
+  --fs-h1: 20pt;
+  --fs-h2: 15pt;
+  --fs-h3: 13pt;
+  --fs-body: 12pt;
+  --fs-small: 10pt;
+  --ff-heading: "Microsoft YaHei", "微软雅黑", sans-serif;
+  --ff-body: "SimSun", "宋体", serif;
+  --ff-mono: "Consolas", "Courier New", monospace;
+  --lh-body: 1.75;
+  --lh-heading: 1.4;
+  --fw-bold: 700;
+  --fw-normal: 400;
+  /* Color */
+  --color-primary: #1F5FA8;
+  --color-text: #1A1A1A;
+  --color-muted: #5F6368;
+  --color-border: #D0D7DE;
+  --color-bg: #F6F8FA;
+  --color-highlight: #0B7285;
+  --color-callout-bg: #EEF4FB;
+  --color-code-bg: #F4F6F8;
+  /* Spacing */
+  --spacing-paragraph: 0.75em;
+  --spacing-section: 2.2em;
+  --spacing-block: 1.2em;
+  --margin-page: 2.5cm;
+  --page-content-width: 15.6cm;
+}
+body {
+  max-width: var(--page-content-width);
+  margin-left: auto;
+  margin-right: auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+}
+@page {
+  size: A4;
+  margin: var(--margin-page);
+  @bottom-center { content: counter(page); }
+}
+@page cover {
+  margin: 2.5cm;
+  @bottom-center { content: none; }
+}
+section[role="cover"] { page: cover; }
+
+p {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  text-indent: 2em;
+  text-align: justify;
+  margin: 0 0 var(--spacing-paragraph) 0;
+}
+h1 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-heading);
+  color: var(--color-primary);
+  text-indent: 0;
+  text-align: left;
+  margin: var(--spacing-section) 0 var(--spacing-block) 0;
+}
+h2 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-heading);
+  color: var(--color-primary);
+  text-indent: 0;
+  text-align: left;
+  margin: var(--spacing-block) 0 0.6em 0;
+}
+h3 {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  color: var(--color-text);
+  text-indent: 0;
+  margin: 0.8em 0 0.5em 0;
+}
+ul, ol {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  margin: 0 0 var(--spacing-paragraph) 0;
+  padding-left: 2em;
+}
+li { margin-bottom: 0.35em; text-align: justify; }
+strong { font-weight: var(--fw-bold); color: var(--color-primary); }
+code {
+  font-family: var(--ff-mono);
+  font-size: 10.5pt;
+  background: var(--color-code-bg);
+  color: var(--color-highlight);
+  padding: 1px 4px;
+}
+pre {
+  font-family: var(--ff-mono);
+  font-size: 10pt;
+  line-height: 1.5;
+  background: var(--color-code-bg);
+  border: 1px solid var(--color-border);
+  padding: 10px 12px;
+  margin: 0.5em 0 var(--spacing-block) 0;
+  white-space: pre-wrap;
+}
+pre code { background: transparent; color: var(--color-text); padding: 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--ff-body);
+  font-size: 10.5pt;
+  margin: 0.5em 0 var(--spacing-block) 0;
+}
+th {
+  font-family: var(--ff-heading);
+  font-weight: var(--fw-bold);
+  background: var(--color-bg);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  padding: 6px 9px;
+  text-align: left;
+}
+td {
+  border: 1px solid var(--color-border);
+  padding: 6px 9px;
+  text-align: left;
+  vertical-align: top;
+}
+blockquote {
+  margin: 0.5em 0 var(--spacing-block) 0;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-callout-bg);
+}
+blockquote p { text-indent: 0; margin: 0; }
+
+/* Cover */
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  line-height: 1.3;
+  text-align: center;
+  text-indent: 0;
+  margin: 5.5cm 0 0.4em 0;
+}
+.cover-sub {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-sub);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  line-height: 1.6;
+  margin: 0 0 3cm 0;
+}
+.cover-meta {
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  color: var(--color-muted);
+  text-align: center;
+  text-indent: 0;
+  margin: 0.3em 0;
+}
+/* TOC */
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  color: var(--color-primary);
+  text-align: left;
+  text-indent: 0;
+  margin: 0.5cm 0 var(--spacing-block) 0;
+}
+.toc-list, .toc-list ol, .toc-list ul { list-style: none; padding-left: 0; margin: 0; }
+.toc-list > li {
+  font-family: var(--ff-heading);
+  font-size: 12pt;
+  line-height: 1.9;
+  text-align: left;
+}
+.toc-list > li > a { color: var(--color-text); text-decoration: none; }
+.toc-list ol { padding-left: 1.6em; }
+.toc-list ol li { font-size: 11pt; line-height: 1.7; color: var(--color-muted); }
+
+@media screen {
+  html { background: #EDF1F5; }
+  body {
+    max-width: 780px;
+    background: #FFFFFF;
+    padding: 44px 52px 56px;
+    margin: 28px auto 64px;
+    border-radius: 8px;
+    box-shadow: 0 2px 22px rgba(0,0,0,.09);
+  }
+  section[role="cover"] { border-bottom: 1px solid #E3E8EE; padding-bottom: 28px; margin-bottom: 32px; }
+  .doc-toc { background: #F6F8FA; border-radius: 6px; padding: 16px 22px; }
+  td p, th p, li p, blockquote p { text-indent: 0; text-align: left; margin: 0; }
+  td, th { padding: 8px 10px; }
+  pre { overflow-x: auto; }
+  a { color: #1F5FA8; }
+}
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">用个人微信搭建<br>你的 AI 私人事务助理</p>
+  <p class="cover-sub">cc-connect + Claude Code + 微信 iLink 操作手册</p>
+  <p class="cover-meta">从零到能用 · 一步步照着做</p>
+  <p class="cover-meta">2026 年 12 月</p>
+</section>
+
+<section role="cover">
+  <nav class="doc-toc" aria-label="文档目录">
+    <p class="toc-title">目录</p>
+    <ol class="toc-list">
+      <li><a href="#section-1">TL;DR</a></li>
+      <li><a href="#section-2">这套东西到底是什么</a></li>
+      <li><a href="#section-3">它能干什么</a></li>
+      <li><a href="#section-4">前置条件（先确认再动手）</a></li>
+      <li><a href="#section-5">两条路：手动七步，或让 WorkBuddy 代劳</a></li>
+      <li><a href="#section-6">第一步：装 Claude Code 并配好模型</a></li>
+      <li><a href="#section-7">第二步：安装并启动 cc-connect</a></li>
+      <li><a href="#section-8">第三步：扫码绑定个人微信</a></li>
+      <li><a href="#section-9">第四步：把服务装成开机自启</a></li>
+      <li><a href="#section-10">第五步：配好三处"省额度 + 不卡权限"</a>
+        <ol>
+          <li><a href="#section-10-1">5.1 限速与精简显示</a></li>
+          <li><a href="#section-10-2">5.2 权限自动批准</a></li>
+          <li><a href="#section-10-3">5.3 回复规范</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-11">第六步：长报告怎么发</a></li>
+      <li><a href="#section-12">第七步：加一个定时任务</a></li>
+      <li><a href="#section-13">日常怎么用</a></li>
+      <li><a href="#section-14">常见问题 FAQ</a></li>
+      <li><a href="#section-15">常见坑速查</a></li>
+      <li><a href="#section-16">边界与风险（务必读完）</a></li>
+      <li><a href="#section-17">小结</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section role="body" data-page-restart="1">
+
+<h1 id="section-1">TL;DR</h1>
+<p>扫码把个人微信和本机的 Claude Code 连起来，之后在微信里发一句话，你的电脑就开始干活——查企业、写报告、盯政策、定时推送。本文带你从零装到能用，并避开我们踩过的坑。</p>
+
+<h1 id="section-2">这套东西到底是什么</h1>
+<p>先拆清楚三层，避免概念混淆：</p>
+<table>
+  <thead><tr><th>层</th><th>组成部分</th><th>作用</th></tr></thead>
+  <tbody>
+    <tr><td>通道层</td><td>微信 iLink（官方 Bot 接口）</td><td>让服务能和你的微信双向收发消息，扫码授权，合规</td></tr>
+    <tr><td>桥接层</td><td>cc-connect（开源，MIT）</td><td>把微信消息转给本机的 AI，再把结果发回微信</td></tr>
+    <tr><td>大脑层</td><td>Claude Code + 大模型</td><td>真正干活的 AI，能读写文件、跑命令、上网查资料</td></tr>
+  </tbody>
+</table>
+<p>关键认知：<strong>微信只是"遥控器"，AI 跑在你自己的电脑上</strong>。你的文件、数据不出本机；微信里看到的只是结果。</p>
+
+<h1 id="section-3">它能干什么</h1>
+<p>装好之后，这些活都能一句话搞定：</p>
+<ul>
+  <li><strong>查企查岗</strong>：在微信里发"查一下某某公司的股权和风险"，AI 联网检索、整理成报告。</li>
+  <li><strong>定时值守</strong>：每天早上自动跑一次政策/行情早报，只推一条摘要给你。</li>
+  <li><strong>写材料</strong>：尽调报告、周报、会议纪要，让它生成后存成文件。</li>
+  <li><strong>远程指挥</strong>：人在外面，手机发一句话，家里电脑上的任务就开跑。</li>
+</ul>
+<p>一句话：<strong>这是"信息 + 事务"助理</strong>，不是陪你闲聊的机器人。</p>
+
+<h1 id="section-4">前置条件（先确认再动手）</h1>
+<table>
+  <thead><tr><th>项目</th><th>要求</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>操作系统</td><td>Windows 10/11 或 macOS/Linux</td><td>本文以 Windows 为例</td></tr>
+    <tr><td>Node.js</td><td>≥ 18</td><td>安装 cc-connect 用</td></tr>
+    <tr><td>Claude Code</td><td>已安装并能运行</td><td>装好后 <code>claude --version</code> 有输出</td></tr>
+    <tr><td>大模型 API</td><td>一个可用的 Key</td><td>官方或兼容端点均可</td></tr>
+    <tr><td>一台常开的电脑</td><td>建议</td><td>关机就"哑火"了</td></tr>
+    <tr><td>个人微信</td><td>正常账号</td><td>扫码授权用</td></tr>
+  </tbody>
+</table>
+<blockquote><p>注意：这套方案目前面向<strong>个人单用户</strong>。它不是客服系统，也不适合团队共用一台机器。</p></blockquote>
+
+<h1 id="section-5">两条路：手动七步，或让 WorkBuddy 代劳</h1>
+<p>下面第一到第七步是<strong>手动路线</strong>。如果你已经在用 WorkBuddy、Claude Code 这类能执行命令的 AI，可以走捷径——整套流程已经打包成一个 Skill。</p>
+<p><strong>先分清两样东西，别指望错对象：</strong></p>
+<table>
+  <thead><tr><th>你给 AI 的东西</th><th>它会做什么</th></tr></thead>
+  <tbody>
+    <tr><td>这份手册（.docx）</td><td>只是读一遍、回答“怎么装”，<strong>不会执行任何命令</strong></td></tr>
+    <tr><td>Skill（含脚本）</td><td>能<strong>自动跑安装脚本</strong>，这才是真正的“一键装”</td></tr>
+  </tbody>
+</table>
+<p><strong>Skill 地址</strong>：<code>https://github.com/Bj2020wang/cc-connect-wechat</code></p>
+<p>里面有三个关键脚本：<code>install_all.ps1</code>（一键安装主脚本）、<code>download_cc_connect.py</code>（自动下载最新版）、<code>setup_ccconnect_service.ps1</code>（NSSM 服务化），外加三份参考文档（省额度配置、排障手册、配置模板）。</p>
+<p><strong>怎么触发</strong>：把仓库放进本机 Skill 目录，然后在 WorkBuddy 里说一句：</p>
+<pre><code>帮我安装微信 AI 助手，用 cc-connect-wechat 这个 skill</code></pre>
+<p>它会自动检查环境 → 装 CC Switch 和 cc-connect → 写配置文件 → 注册 Windows 服务 → 注入环境变量 → 启动验证。</p>
+<p><strong>但有两步必须你亲自做，自动化不了：</strong></p>
+<ol>
+  <li><strong>扫码绑定微信</strong>——二维码 5 分钟有效，得当场用手机扫</li>
+  <li><strong>填 API Key</strong>——DeepSeek 或其它模型的 Key，得用你自己的账号</li>
+</ol>
+<p>另外安装时会弹管理员命令行窗口，要用<strong>独立的</strong>管理员窗口，别用 IDE 内置终端。</p>
+<blockquote><p>建议：先试这条捷径，卡住了再回来看第一到第七步——手册里每一步都写了“为什么这么做”和对应的排障方法。</p></blockquote>
+
+<h1 id="section-6">第一步：装 Claude Code 并配好模型</h1>
+<p>先确保 <code>claude</code> 命令能用：</p>
+<pre><code>claude --version</code></pre>
+<p>有版本号输出即成功。接着配置模型和 API Key——可以直接编辑 <code>~/.claude/settings.json</code>，或用 CC Switch 这类图形工具切换服务商。核心是让 Claude Code 能正常对话。</p>
+<p><strong>预期结果</strong>：在终端里运行 <code>claude</code>，能正常回答一个问题。</p>
+
+<h1 id="section-7">第二步：安装并启动 cc-connect</h1>
+<pre><code>npm install -g cc-connect
+cc-connect --version</code></pre>
+<p><strong>预期结果</strong>：输出版本号（如 <code>cc-connect v1.5.5</code>）。</p>
+<p>如果提示找不到 <code>claude</code>，说明第一步没配好，回头检查 PATH。</p>
+
+<h1 id="section-8">第三步：扫码绑定个人微信</h1>
+<p>运行配置向导，用手机微信扫码授权：</p>
+<pre><code>cc-connect weixin setup</code></pre>
+<p>屏幕上会出现二维码，用微信扫、点"允许"。成功后，cc-connect 会记住绑定关系。</p>
+<blockquote><p>二维码约 5 分钟过期，必须当场扫；隔夜再扫会报"网络错误"，重新生成即可。</p></blockquote>
+<p><strong>预期结果</strong>：微信里给这个机器人发"你好"，能收到回复。如果回"启动会话失败"，多半是 Claude Code 没配好，先回第一步。</p>
+
+<h1 id="section-9">第四步：把服务装成开机自启</h1>
+<p>手动开的程序，关窗口或断远程就没了。用 NSSM 注册成 Windows 服务，才能 24 小时值守：</p>
+<pre><code>nssm install cc-connect "C:\Program Files\cc-connect\cc-connect.exe"
+nssm start cc-connect
+nssm status cc-connect</code></pre>
+<p><strong>预期结果</strong>：状态显示 <code>SERVICE_RUNNING</code>。</p>
+<blockquote><p>注意：服务以系统身份运行时可能缺 PATH，导致"暂停"。需要给它注入 <code>PATH</code>、<code>HOME</code>、<code>USERPROFILE</code> 等环境变量。这一步是新手最容易卡住的地方，装好后务必在微信发条消息验证能回。</p></blockquote>
+
+<h1 id="section-10">第五步：配好三处"省额度 + 不卡权限"</h1>
+<p>个人微信的机器人接口有<strong>出站额度</strong>：<strong>你发消息免费，机器人回复才计费</strong>。长报告直接怼进微信，既烧额度又容易卡住。要配三处。</p>
+
+<h2 id="section-10-1">5.1 限速与精简显示（config.toml）</h2>
+<pre><code>[outgoing_rate_limit.platforms.weixin]
+max_per_second = 0.5
+burst = 1
+
+[display]
+mode = "compact"
+thinking_messages = false
+tool_messages = false
+reply_footer = false
+show_context_indicator = false</code></pre>
+<p>限速防止短时连发触发熔断；compact 隐藏思考过程和工具进度，减少消息条数。</p>
+
+<h2 id="section-10-2">5.2 权限自动批准（两层都要配）</h2>
+<p>定时任务凌晨触发时，如果 Agent 弹权限请求等人批，就卡死了。两层都要开。先是 <code>config.toml</code>：</p>
+<pre><code>[projects.agent.options]
+work_dir = "C:\\Users\\你的用户名\\workspaces\\你的项目"
+mode = "yolo"   # 自动批准所有工具，无人值守必开</code></pre>
+<p>再给 <code>~/.claude/settings.json</code> 加 <code>permissions</code>：</p>
+<pre><code>{
+  "permissions": {
+    "defaultMode": "bypassPermissions",
+    "allow": ["Bash", "Read", "Write", "Edit", "Glob", "Grep", "WebFetch", "WebSearch"],
+    "deny": ["Bash(rm -rf *)", "Bash(sudo *)"]
+  }
+}</code></pre>
+<p><code>yolo</code> 和 <code>bypassPermissions</code> 会跳过权限提示，所以<strong>一定要配 deny 兜底</strong>，把 <code>rm -rf</code>、<code>sudo</code> 这类危险命令挡住。</p>
+<blockquote><p>适用范围：仅限<strong>个人专属、常开</strong>的机器。单位共用电脑、有安全合规要求的环境，请改用 <code>default</code> + 精细白名单。</p></blockquote>
+
+<h2 id="section-10-3">5.3 回复规范（项目里的 CLAUDE.md）</h2>
+<p>在项目目录的 <code>CLAUDE.md</code> 里写清"什么时候发微信、什么时候发链接"。核心一条：<strong>按请求类型判断，不按字数</strong>。</p>
+<blockquote><p>凡涉及查公司、尽调、调研、政策早报、要"完整报告/详细版"——一律先生成完整报告存本地，发布成公网链接，微信只发一条 200 字以内摘要 + 链接。</p></blockquote>
+<p>我们踩过的坑：早期按"字数"分叉（≤800 字直发），结果模型把一份尽调<strong>压缩成 600 字</strong>直接发，自我判定"短回复"，你就拿不到全量报告了。所以必须按"请求类型"强制走链接，并明确禁止"压缩规避"。</p>
+
+<h1 id="section-11">第六步：长报告怎么发（公网链接）</h1>
+<p>长报告的完整流程是：</p>
+<ol>
+  <li>Agent 把完整内容生成为本地 Markdown（不省略数据、表格、来源）。</li>
+  <li>运行发布脚本，上传到 GitHub Pages，拿到公网链接。</li>
+  <li>微信只发一条摘要 + 那个链接。</li>
+</ol>
+<p>发布脚本的核心是用 GitHub API 把文件推到仓库的 <code>reports/</code> 目录。两个必踩的坑：</p>
+<ul>
+  <li><strong>中文文件名必须 URL 编码</strong>，否则 GitHub API 报 404。</li>
+  <li><strong>Pages 构建有约 1 分钟延迟</strong>，刚发完访问 404 是正常的，等一会儿再刷。</li>
+</ul>
+<p><strong>预期结果</strong>：微信收到一条约 200 字摘要，点开链接能看到完整报告。</p>
+
+<h1 id="section-12">第七步：加一个定时任务（让它自己干活）</h1>
+<p>这才是"事务助理"的精髓——不用你天天喊，它到点自己干。以"每天早上 8 点政策早报"为例：</p>
+<pre><code>cc-connect cron add --name "政策早报" --schedule "0 8 * * *"</code></pre>
+<p>任务内容（prompt）里写清楚三件事：</p>
+<ol>
+  <li>完整报告按原格式生成，保存为本地 Markdown，不要省略数据。</li>
+  <li>保存后运行发布脚本，拿到公网链接。</li>
+  <li>微信只发一条、200 字以内摘要：日期 + 3 条核心结论 + 合规筛查 + 完整报告链接。</li>
+</ol>
+<p><strong>预期结果</strong>：第二天早上 8 点，你在微信收到一条简短摘要 + 链接。</p>
+<p>两个关键提醒：</p>
+<ul>
+  <li><strong>改任务一定要用官方命令</strong>，不要直接去编辑 <code>jobs.json</code> 文件。服务重启时会把内存里的旧配置写回，你的修改会被覆盖。</li>
+  <li><strong>重任务要果断砍</strong>。多轮检索、六步法这类复杂监控，历史上常跑 30~60 分钟，偶发卡死。轻量任务（如早报）3~6 分钟就稳，日常够用。</li>
+</ul>
+<p><strong>卡死怎么判断</strong>：会话里只有一条你的消息、报告文件不更新、进程 CPU 几乎不动——那就是卡了，单独结束那个进程即可，不用重启整个服务。</p>
+
+<h1 id="section-13">日常怎么用</h1>
+<table>
+  <thead><tr><th>场景</th><th>怎么做</th></tr></thead>
+  <tbody>
+    <tr><td>问长报告</td><td>直接发问题，收到摘要 + 链接，点链接看全文</td></tr>
+    <tr><td>换话题/清上下文</td><td>发 <code>/new</code>，新建会话（会自动清空旧上下文，重新加载最新规则）</td></tr>
+    <tr><td>看有哪些会话</td><td>发 <code>/list</code></td></tr>
+    <tr><td>切回旧会话</td><td>发 <code>/switch &lt;会话id&gt;</code></td></tr>
+    <tr><td>查可用模式</td><td>发 <code>/mode</code></td></tr>
+  </tbody>
+</table>
+<p><strong>"一题一清"是好习惯</strong>：一家公司聊完就发 <code>/new</code>，避免上下文越堆越大导致变慢、卡顿。</p>
+
+<h1 id="section-14">常见问题 FAQ</h1>
+<p><strong>Q：电脑关机或断网了还能用吗？</strong><br>不能。AI 跑在你自己机器上，机器不在线就联系不上。常开电脑（或一台小主机）是前提。</p>
+<p><strong>Q：微信额度会不会很快用完？</strong><br>只要按本文的"长报告走链接、微信只发摘要"来做，每轮固定约一条、两三百字，消耗极低。日常几十轮问答没问题。真耗尽时，重新扫码即可恢复。</p>
+<p><strong>Q：会不会有封号风险？</strong><br>iLink 是微信官方开放的 Bot 通道，有正式条款，不是逆向或 Hook，正常使用没有封号问题。但它是个人工具，别做群发、营销这类违规用途。</p>
+<p><strong>Q：机器人和我自己的微信消息会混吗？</strong><br>不会。它是微信里一个独立的对话窗口，像和另一个人聊天一样，不影响你正常收发。</p>
+<p><strong>Q：换个模型方便吗？</strong><br>方便。模型和 API 在 Claude Code 的配置里，换服务商后重启一次服务即可，桥接层不用动。</p>
+<p><strong>Q：一定要会编程吗？</strong><br>不用。照着命令复制粘贴、会扫码、会开设置就行。真正需要动手配置的只有三处：模型 Key、<code>config.toml</code>、<code>CLAUDE.md</code>。</p>
+
+<h1 id="section-15">常见坑速查</h1>
+<table>
+  <thead><tr><th>现象</th><th>原因</th><th>解决</th></tr></thead>
+  <tbody>
+    <tr><td>微信一直"对方正在输入"没结果</td><td>长回复切多条耗尽额度，或 Agent 卡死</td><td>改走链接模式；单独结束卡住的进程，不必重启全部</td></tr>
+    <tr><td>发送失败 <code>ret=-2</code></td><td>会话过期 / 密集熔断 / 额度耗尽</td><td>开限速；额度耗尽需重新扫码，扫完先在微信发一条</td></tr>
+    <tr><td>扫码报"网络错误"</td><td>二维码过期（约5分钟）</td><td>重新生成二维码当场扫</td></tr>
+    <tr><td>改了规则不生效</td><td>老会话缓存了旧上下文</td><td>微信发 <code>/new</code> 开新会话</td></tr>
+    <tr><td>定时任务凌晨卡住</td><td>弹了权限请求没人批</td><td>两层都开自动批准（见 5.2）</td></tr>
+    <tr><td>定时任务改了不生效</td><td>直接改文件被服务覆盖</td><td>用官方的任务编辑命令，不要手改 JSON</td></tr>
+    <tr><td>报告链接 404</td><td>Pages 构建延迟</td><td>等 1 分钟再刷新</td></tr>
+  </tbody>
+</table>
+
+<h1 id="section-16">边界与风险（务必读完）</h1>
+<p>这套方案很强大，但要清楚它的边界：</p>
+<ul>
+  <li><strong>单用户</strong>：一人一机，不是多人群聊机器人。</li>
+  <li><strong>依赖常开电脑</strong>：机器关了、服务挂了，就联系不上。</li>
+  <li><strong>额度在平台侧</strong>：个人微信机器人接口的额度、限速规则由平台控制，客户端绕不开，规则变了要跟着调整。</li>
+  <li><strong>自动批准有风险</strong>：<code>yolo</code> 跳过了权限确认，务必配 deny 清单，且只在自己机器上用。</li>
+  <li><strong>属个人工具</strong>：官方条款保留了随时调整、限流、终止的权利，别把它当核心业务系统强依赖，留个降级方案。</li>
+</ul>
+
+<h1 id="section-17">小结</h1>
+<p>装完之后你会得到：一个跑在自己电脑上、懂你业务、会省钱、还能半夜自己干活的私人事务助理。它的价值不在"炫技"，而在把"查资料、写报告、盯政策"这些琐事变成微信里一句话的事。</p>
+<p>先把最小闭环跑通（能收发消息），再逐步加省额度、定时任务、长报告链接。稳扎稳打，比一步到位更靠谱。</p>
+
+</section>
+</body>
+</html>
