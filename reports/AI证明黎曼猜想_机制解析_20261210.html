@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI证明黎曼猜想_机制解析_20261210</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>AI 证明黎曼猜想：事件核实与机制解析</h1>
+<p><strong>调研日期：2026年12月10日</strong></p>
+<hr>
+<h2>一、先回答：这不是传闻，是已发生的事件</h2>
+<p>2026 年 11 月 20 日，Anthropic 数学家 <strong>Levent Alpöge</strong> 在深圳"黎曼诞辰 200 周年学术研讨会"开幕当天宣布：借助 Claude 大模型，用约 <strong>6 周</strong>时间完成了黎曼猜想的证明，并进一步推广到广义黎曼猜想（GRH）。</p>
+<p>随后 48 小时内：</p>
+<ul>
+<li>11 月 21 日，<strong>Lean 基金会与 Mathlib 社区发布联合声明</strong>，认证"黎曼猜想的陈述与证明均正确"；</li>
+<li>MIT 数学家 Andrew Sutherland 独立编译通过，仅使用 3 条标准公理；</li>
+<li>"comparator run"（比对运行）完成，确认代码没有偷换符号定义、没有利用 Lean 内核漏洞；</li>
+<li>《Nature》《Scientific American》《The Guardian》《Science》等主流媒体相继报道。</li>
+</ul>
+<p><strong>所以问题的重点不是"真假"，而是"它到底是怎么做到的"。</strong></p>
+<hr>
+<h2>二、关键数据</h2>
+<table>
+<tr><th>项目</th><th>数据</th></tr>
+<tr><td>耗时</td><td>约 6 周</td></tr>
+<tr><td>产出</td><td>**约 1700 万行 Lean 形式化代码**，分 14 个压缩分卷</td></tr>
+<tr><td>人类可读版</td><td>展开后预计超过 **25 万页**</td></tr>
+<tr><td>验证方式</td><td>Lean 内核逐行类型检查 + 独立编译 + comparator run</td></tr>
+<tr><td>同时事件</td><td>同日另有一份纯人类 940 页手稿，公开 8 小时后被读者用 AI 发现疑点</td></tr>
+</table>
+<hr>
+<h2>三、机制拆解：不是"老鼠走迷宫"，是"生成—验证"闭环</h2>
+<h3>核心循环（四步）</h3>
+<p><code>`</code></p>
+<p>① 模型生成证明思路与 Lean 代码</p>
+<p>↓</p>
+<p>② Lean 编译器逐行做类型检查（数学上等价于逻辑校验）</p>
+<p>↓</p>
+<p>③ 不通过 → 精确定位报错位置与类型</p>
+<p>↓</p>
+<p>④ 模型根据报错修改，回到 ①</p>
+<p><code>`</code></p>
+<p>这个循环重复成千上万次，最终收敛到一个<strong>内核无法挑出任何错误</strong>的证明。</p>
+<h3>为什么这能work</h3>
+<p>1. <strong>Lean 提供了绝对可靠的裁判</strong>。Lean 是基于类型论的证明助手，每一行代码都必须在内核中通过类型检查；只要编译通过，逻辑链条就是对的。这解决了 LLM 最致命的"看起来对、实际错"问题——<strong>幻觉无处藏身</strong>。</p>
+<p>2. <strong>奖励信号是机器给的，不是人给的</strong>。训练阶段可以用"编译是否通过"作为强化学习奖励（RLVR，可验证奖励强化学习），模型会自发学会"写能通过编译的证明"。</p>
+<p>3. <strong>搜索被强剪枝，不是穷举</strong>。模型不是枚举所有证明路径，而是凭预训练学到的数学模式提出高概率方向；Lean 的报错又立刻砍掉错误分支。相当于"带着地图走迷宫 + 每一步都有裁判喊对错"。</p>
+<p>4. <strong>规模与耐心</strong>。6 周、千万行代码，是把"生成—验证"循环跑到极致的工程结果，不是灵光一现。</p>
+<h3>和 AlphaGeometry / AlphaProof 的关系</h3>
+<p>同一套范式：</p>
+<table>
+<tr><th>系统</th><th>模型角色</th><th>验证器</th></tr>
+<tr><td>AlphaGeometry</td><td>提出辅助构造</td><td>符号推理引擎</td></tr>
+<tr><td>AlphaProof</td><td>提出证明步骤</td><td>Lean</td></tr>
+<tr><td>本次黎曼证明</td><td>提出证明与形式化代码</td><td>Lean + Mathlib</td></tr>
+</table>
+<p><strong>共同点：LLM 负责"猜"，形式化系统负责"判"，两者闭环迭代。</strong></p>
+<hr>
+<h2>四、为什么是"这次"成了</h2>
+<p>三个条件同时具备：</p>
+<p>1. <strong>数学已被形式化</strong>：Lean/Mathlib 经过十几年积累，数论与分析的基础库足够厚，黎曼猜想的陈述可以被精确写出。</p>
+<p>2. <strong>可验证奖励成熟</strong>：编译器通过与否是零噪声信号，适合大规模强化学习。</p>
+<p>3. <strong>长时程智能体能力</strong>：模型能在数周内维持目标、管理上下文、分块推进——这是 2023 年之前的模型做不到的。</p>
+<p>缺任何一个，这件事都不会发生。</p>
+<hr>
+<h2>五、数学界的反应与未决问题</h2>
+<h3>认可</h3>
+<ul>
+<li><strong>丘成桐</strong>："数学进入了一个新纪元。"他认为机器逐条核验的标准甚至高于许多物理发现的实验验证。</li>
+<li><strong>詹姆斯·梅纳德</strong>（2022 菲尔兹奖）：有 <strong>98%～99%</strong> 的把握认为证明正确，信心来自 Lean 核查和他对 Alpöge 既往工作的了解。</li>
+<li><strong>徐文强</strong>：证明可信度较高，但"得到答案只是开始"。</li>
+</ul>
+<h3>未决</h3>
+<p>1. <strong>人类还读不懂</strong>。25 万页、1700 万行代码，没人能通读。梅纳德设想先用 AI 压缩、再由数学家理解整体框架，几年内整理出人类可读版本。Science 报道，已有全球协作团队在压缩代码。</p>
+<p>2. <strong>"证明存在"≠"理论被理解"</strong>。证明回答了"是什么"，但没回答"为什么"。提炼新理论、发现新联系，仍需人类。</p>
+<p>3. <strong>同行评议与发表</strong>。形式化核验通过，不等于期刊同行评议完成；署名、贡献认定、青年学者评价体系都待重建。</p>
+<p>4. <strong>同日人类手稿的疑点</strong>。纯人类 940 页证明公开 8 小时后即被 AI 辅助发现漏洞——说明 AI 既是证明者，也是检验者，人类直觉不再天然可靠。</p>
+<hr>
+<h2>六、这件事真正说明了什么</h2>
+<p>回到前面聊的"AI 是不是概率"：</p>
+<ul>
+<li>黎曼证明不是"概率碰运气"，而是<strong>概率生成 + 确定性验证</strong>的组合。模型负责在高维空间里高效提出候选，Lean 负责把"可能对"变成"一定对"。</li>
+<li>这也回答了"几何证明对 AI 有没有必要"：<strong>必要，而且这次就是几何式严格证明的终极形态</strong>——每一步都必须机器可检验。</li>
+<li>所谓"100% 概率"，在这里落地为：<strong>内核编译通过 = 逻辑上不可反驳</strong>。这是目前 AI 能达到的最强可信度。</li>
+</ul>
+<hr>
+<h2>七、一句话总结</h2>
+<p><strong>不是暴力试错，而是"大模型猜方向、Lean 判对错"的闭环跑到了极致：模型用 6 周生成了 1700 万行可机器核验的证明，数学界认了结论，但还没读懂过程——答案有了，理解还在路上。</strong></p>
+<hr>
+<h2>附：信息来源</h2>
+<ul>
+<li>科技日报/国家科技传播中心（2026-11-23）：丘成桐、徐文强、梅纳德访谈</li>
+<li>BBC 中文（2026-11-23）</li>
+<li>Scientific American（2026-11-20/21）：独立数学家核验</li>
+<li>Nature（2026-11-20）</li>
+<li>The Guardian（2026-11-21）</li>
+<li>Science（2026-11-30）：全球协作压缩证明</li>
+</ul>
+</body></html>
