@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>其他科学能否建立自己的Lean系统_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>其他科学能否建立自己的"Lean 系统"？</h1>
+<p>调研日期：2026-12-13　｜　问题：AI 用于数学靠的是 Lean 这类机器验证系统，其他科学能不能照搬？</p>
+<h2>先校正一个前提</h2>
+<p>AI 在数学上发力，靠的不只是 Lean 这个工具，而是三件套：</p>
+<p>1. <strong>完全形式化的语言</strong>（Lean 基于依赖类型论，每个命题都能写成无歧义的机器语言）；</p>
+<p>2. <strong>可判定的证明检查</strong>（Lean 不判定命题真假，只检查"这份证明是否合法"——这一步是机械可判定的）；</p>
+<p>3. <strong>Mathlib 这样的社区知识库</strong>（十几年、上千人共建的数学标准库）+ 学界愿意把证明写成代码的文化。</p>
+<p>Lean 是"编译器"，Mathlib 是"标准库"，AI 是"写代码的人"。数学之所以先行，是因为数学命题本质上是"从公理推出的结论"，对错可以完全机械化判定。</p>
+<h2>其他学科其实已经在做——程度不同</h2>
+<ul>
+<li><strong>计算机科学</strong>：最早也最成熟。Coq、Isabelle、Lean 用于验证内核（seL4）、编译器（CompCert）、密码协议（EasyCrypt）——这些是工业级的"Lean 式"验证；</li>
+<li><strong>理论物理</strong>：社区项目 <strong>PhysLean / Physlib</strong> 正在把物理结果（相对论、量子力学、量子信息）形式化进 Lean 4，还专设了 PhyslibAlpha 通道接收快速、含 AI 辅助的贡献；</li>
+<li><strong>数学邻近领域</strong>：开普勒猜想（Flyspeck 计划）、球堆积最优性等大证明都已被机器验证；</li>
+<li><strong>工程与硬件</strong>：模型检查、SMT 求解早已是工业标准。</li>
+</ul>
+<p>所以答案是：<strong>可以，而且已经在发生，但成熟度远不如数学。</strong></p>
+<h2>为什么不能简单复制——四道坎</h2>
+<p>1. <strong>经验锚定问题（地图与领土）</strong>：数学命题是定义的推论；科学命题说的是世界。Lean 能验证"若标准模型成立，则预言 X"，但"标准模型是否符合世界"只能靠实验——机器验证不到自然本身。</p>
+<p>2. <strong>陈述的歧义与默会知识</strong>：物理论文里的"微扰""近似""有效理论"，生物学的功能描述，都依赖大量未写出的背景知识，形式化成本极高，甚至不知道该怎么写成无歧义命题。</p>
+<p>3. <strong>结论的统计性质</strong>：科学结论多是概率陈述（置信区间、p 值、贝叶斯后验），不是"定理"。验证的对象是推理链，而统计推断的完整形式化本身还在起步。</p>
+<p>4. <strong>社区与文化成本</strong>：Mathlib 的成功靠十几年积累和严格审稿规范；每个学科复制一套，人力成本高，且要先有"用形式语言写论文"的共识。</p>
+<h2>更现实的形态：不是"每科一个 Lean"，而是"形式化内核 + 经验接口"</h2>
+<ul>
+<li><strong>带证明的计算</strong>：把模拟、优化、控制算法做成"带正确性证明的代码"，保证实验结果不是程序 bug；</li>
+<li><strong>形式化统计</strong>：把实验设计与推断的逻辑链形式化；</li>
+<li><strong>领域语言语义</strong>：给化学动力学、系统生物学等模型语言定义形式语义，自动检查模型一致性；</li>
+<li><strong>AI 的角色</strong>：AI 生成候选推导/证明，Lean 做裁判；在科学里，AI 生成假设与实验方案，裁判只能是实验与复现。</li>
+</ul>
+<h2>判断</h2>
+<p>数学之后，最可能依次落地的是：<strong>计算机/工程（已发生）→ 理论物理（进行中）→ 经济与理论社会科学（模型本就是数学，形式化可行）→ 实验科学（只能形式化推理链，不能形式化自然）</strong>。</p>
+<p>一句话：<strong>"Lean for science"不是替代实验，而是给科学装一个不会算错的内核；自然本身，永远在系统之外。</strong></p>
+<hr>
+<p><strong>说明</strong>：Lean/Mathlib、PhysLean/Physlib、Coq/Isabelle、EasyCrypt 等信息据公开项目资料；学科判断为分析性观点，非定论。</p>
+</body></html>
