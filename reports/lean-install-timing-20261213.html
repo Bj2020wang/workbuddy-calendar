@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lean4安装实测_gh-proxy与交大镜像_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>Lean 4 安装实测：gh-proxy 加速 + 交大镜像依赖</h1>
+<p>调研日期：2026-12-13　｜　机器：Windows Server（4GB 内存，C 盘原余 28.9GB）</p>
+<h2>结论先说</h2>
+<p><strong>装好了，实测总耗时约 15 分钟</strong>（此前预估 1.5—2 小时，实际快了一个数量级，主要靠 gh-proxy 的 11.2 MB/s 和 Mathlib 新的缓存服务）。项目已能编译通过。</p>
+<p><strong>唯一硬伤：4GB 内存跑不动 <code>import Mathlib</code></strong>（会 OOM），必须按需导入模块。</p>
+<h2>实测耗时（2026-12-13）</h2>
+<table>
+<tr><th>步骤</th><th>内容</th><th>大小</th><th>耗时</th><th>速度</th></tr>
+<tr><td>1</td><td>elan 安装包（gh-proxy）</td><td>2.6 MB</td><td>2.2 s</td><td>1.15 MB/s</td></tr>
+<tr><td>2</td><td>**Lean 工具链 v4.37.0-rc2**（gh-proxy）</td><td>992 MB</td><td>**84.4 s**</td><td>**11.2 MB/s**</td></tr>
+<tr><td>3</td><td>解压工具链</td><td>—</td><td>67.9 s</td><td>—</td></tr>
+<tr><td>4</td><td>Mathlib 源码（交大镜像 git clone）</td><td>104 MB</td><td>13.3 s</td><td>—</td></tr>
+<tr><td>5</td><td>依赖包（glean，交大镜像）</td><td>6 个包</td><td>14.3 s</td><td>—</td></tr>
+<tr><td>6</td><td>缺镜像的两个包（gh-proxy git clone）</td><td>小</td><td>数秒</td><td>—</td></tr>
+<tr><td>7</td><td>Mathlib 缓存（9193 个文件）</td><td>约 4—5 GB</td><td>约 8—12 分钟</td><td>0.02—1.5 MB/s 波动</td></tr>
+</table>
+<p>磁盘：安装后 C 盘剩余 16.4 GB（mathlib 的 .lake 占 6.46 GB）。</p>
+<h2>实际踩到的坑与解法</h2>
+<p>1. <strong>GitHub Releases 直连几乎不可用</strong>（约 1.6 KB/s）→ 工具链改走 <code>https://gh-proxy.com/https://github.com/...</code>，跑满 11.2 MB/s；</p>
+<p>2. <strong>elan-init 静默失败</strong>：直接运行没有输出、未安装。设 <code>ELAN_HOME=C:\lean-tools\elan-home</code> 后正常；</p>
+<p>3. <strong>部分依赖交大镜像没有</strong>（plausible、LeanSearchClient）：交大 gitclone 镜像版本滞后，取不到钉住的提交；</p>
+<p>4. <strong>意外发现 gh-proxy 支持 git 协议</strong>：<code>git clone https://gh-proxy.com/https://github.com/...</code> 可直接克隆，且能取到钉住的 rev——两个缺包由此解决；</p>
+<p>5. <strong>改依赖路径会破坏缓存哈希</strong>：最初把缺包改成 path 依赖，<code>lake exe cache get</code> 算出的哈希对不上，9193 个文件全部 404；恢复 Mathlib 原始 lakefile/manifest + 正确 rev 的包后，缓存立即命中；</p>
+<p>6. <strong>Mathlib 缓存服务已换代</strong>：从 Azure 换成了 <code>https://cache.mathlib.org</code>，实测可访问；</p>
+<p>7. <strong>4GB 内存 OOM</strong>：<code>import Mathlib</code> 加载全部 olean 时失败（failed to allocate … SimpleGraph.Basic.olean.private）；改为按需导入（如 <code>Mathlib.Data.Rat.Defs</code>）后 25 秒编译通过；</p>
+<p>8. <strong>Mathlib 目录结构已变</strong>：老的 <code>Mathlib/Data/Rat/Basic.lean</code> 不存在了，导入路径要以当前仓库实际文件为准。</p>
+<h2>当前环境（已就绪）</h2>
+<ul>
+<li>Lean：<code>C:\lean-tools\lean-4.37.0-rc2\lean-4.37.0-rc2-windows</code>（v4.37.0-rc2，Lake 5.0.0）</li>
+<li>elan：<code>C:\lean-tools\elan-home</code>（环境变量 <code>ELAN_HOME</code>），工具链已 link 为 <code>leanprover/lean4:v4.37.0-rc2</code></li>
+<li>Mathlib：<code>C:\lean-tools\mathlib4</code>（交大镜像，commit f1d23bf8，2026-12-12）</li>
+<li>依赖：glean 从交大镜像拉取 6 个；plausible、LeanSearchClient 经 gh-proxy git 补齐到钉住 rev</li>
+<li>缓存：9193 个 olean 已下载解压（cache.mathlib.org）</li>
+<li>项目：<code>C:\Users\Administrator\workspaces\sfc-lean</code></li>
+<li><code>lakefile.lean</code>：<code>require mathlib from "C:/lean-tools/mathlib4"</code> + <code>@[default_target] lean_lib Sfc</code></li>
+<li><code>Sfc.lean</code>：<code>import Mathlib.Data.Rat.Defs</code>，一个 <code>add_comm</code> 例子，<strong>编译通过（25.4 s）</strong></li>
+</ul>
+<h2>日常使用（每次新开终端）</h2>
+<p><code>`</code>powershell</p>
+<p>$env:Path = "C:\lean-tools\mingit\cmd;C:\lean-tools\elan-home\bin;" + $env:Path</p>
+<p>$env:ELAN_HOME = "C:\lean-tools\elan-home"</p>
+<p>cd C:\Users\Administrator\workspaces\sfc-lean</p>
+<p>lake build</p>
+<p><code>`</code></p>
+<p>（我已把这两个路径写进用户环境变量，重开终端后应自动生效。）</p>
+<h2>给 4GB 内存的建议</h2>
+<ul>
+<li><strong>不要</strong> <code>import Mathlib</code>（全量导入必 OOM）；</li>
+<li>按需导入：<code>Mathlib.Data.Rat.Defs</code>、<code>Mathlib.Algebra.BigOperators.Group.Finset.Basic</code>、<code>Mathlib.Tactic.NormNum</code> 等（以仓库实际文件为准）；</li>
+<li>或调大 Windows 虚拟内存（page file）到 16—32 GB，可缓解但不根治；</li>
+<li>长期做 SFC 项目，建议把内存加到 16 GB。</li>
+</ul>
+<h2>下一步</h2>
+<p>环境就绪后，按《SFC-Lean 落地方案》：先写 <code>Sector / Flow / Instrument</code> 与交易矩阵结构体，证三条会计恒等式，再做 SIM 模型实例。</p>
+<hr>
+<p><strong>说明</strong>：所有数字为 2026-12-13 本机实测；缓存耗时为区间估计（下载速度波动大）。gh-proxy、交大镜像为第三方服务，长期可用性无保证。</p>
+</body></html>
