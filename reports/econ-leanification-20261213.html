@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>经济学Lean化进程_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>经济学 Lean 化进程：现状、差距与前景</h1>
+<p>调研日期：2026-12-13　｜　问题：经济学界把理论形式化到 Lean 这类证明助手的进程怎么样了？</p>
+<h2>一句话结论</h2>
+<p><strong>已经从"零星个案"走到"开始建库"，2026 年明显加速；但覆盖的只是经济学的"理论内核"（社会选择、博弈、机制设计、一般均衡），计量与应用经济学基本无法机器验证。整体约落后数学形式化 15—20 年。</strong></p>
+<h2>一、时间线：从个案到基础设施</h2>
+<table>
+<tr><th>时间</th><th>进展</th></tr>
+<tr><td>2008</td><td>Isabelle/HOL 形式化 Arrow 不可能定理，并推出 Gibbard–Satterthwaite（Nipkow，AFP）；同年 Gammie 的若干社会选择结果，2026 年又补充了 Sen 的证明</td></tr>
+<tr><td>2010s</td><td>零星探索：拍卖/机制设计、组合博弈论（open games）等，多为个人项目，未成体系</td></tr>
+<tr><td>2026.03</td><td>中文博客圈出现 Lean 4 写 Arrow 定理的完整记录</td></tr>
+<tr><td>2026.07</td><td>**Econlib**（Daniel Lyng）：Lean 4 经济理论库，建在 Mathlib 之上，宣称无 sorry、无额外公理</td></tr>
+<tr><td>2026.09</td><td>代尔夫特理工（TU Delft）开设"Formalizing Economics in Lean 4"硕士课题，列出 Arrow、Gibbard–Satterthwaite、Myerson–Satterthwaite 等形式化目标</td></tr>
+<tr><td>2026.10</td><td>Hexagon 预印本：对 Arrow、Gibbard–Satterthwaite 两个 Lean 4 形式化做源码级审计（明确不声称"首次"）</td></tr>
+</table>
+<h2>二、Econlib 覆盖了什么（目前最完整的成果）</h2>
+<p>按该库自述，九个模块覆盖：</p>
+<ul>
+<li><strong>偏好与决策</strong>：Debreu 连续效用定理、Arrow–Pratt 风险厌恶、CARA/CRRA/科布-道格拉斯等族、单峰偏好；</li>
+<li><strong>概率</strong>：分布载体、马尔可夫链、随机序（FOSD/SOSD/MLRP）、贝叶斯更新；</li>
+<li><strong>优化</strong>：Berge 最大值定理、KKT/对偶、Topkis–Milgrom 单调比较静态；</li>
+<li><strong>博弈论</strong>：Nash 存在性（经 Kakutani）、Kuhn 定理、完美贝叶斯/序贯均衡、相关均衡、重复与演化博弈；</li>
+<li><strong>机制设计</strong>：VCG 激励相容、贝叶斯劝说（Dworczak–Kolotilin）；</li>
+<li><strong>社会选择</strong>：Arrow、Gibbard–Satterthwaite、May 定理、Black 中位选民定理；</li>
+<li><strong>一般均衡</strong>：Arrow–Debreu 存在性、第一/第二福利定理、Walras 定律；</li>
+<li><strong>数学层</strong>：Brouwer/Kakutani 不动点、Sperner 引理、最优传输、凹化等。</li>
+</ul>
+<p>基本上，<strong>凡是"写成数学定理"的经济学，原则上都能形式化</strong>——这正是这批工作的边界。</p>
+<h2>三、可以形式化 vs 无法形式化</h2>
+<p><strong>可形式化（进展中）：</strong></p>
+<ul>
+<li>社会选择与投票理论、博弈论、机制设计、拍卖与匹配、一般均衡、决策论与风险偏好、金融数学中的定价与风险度量。</li>
+</ul>
+<p><strong>难或不可形式化：</strong></p>
+<ul>
+<li>计量经济学与因果推断——结论是统计性的（置信区间、识别假设），Lean 只能验证"若识别假设成立，则估计有效"，无法验证假设本身；</li>
+<li>行为假设与制度背景——偏好从哪来、制度是否如模型假设，属于经验与判断问题；</li>
+<li>模型选择——该用哪个模型，不是定理问题；</li>
+<li>应用政策分析——数据、制度、政治可行性都无法进入形式系统。</li>
+</ul>
+<h2>四、与数学的差距</h2>
+<ul>
+<li>Mathlib 是十几年、上千人共建、覆盖本科至前沿数学的庞大库；Econlib 目前由个人主导、单个仓库、覆盖学科的一个理论截面；</li>
+<li>数学有"证明文化"和期刊期待，经济学没有——形式化对学者几乎是零回报；</li>
+<li>数学界本身的形式化覆盖率也仍然很低（前沿研究证明极少被形式化），经济学只会更低。</li>
+</ul>
+<h2>五、经济学 Lean 化的独特价值</h2>
+<p>1. <strong>暴露隐含假设</strong>：形式化会逼出论文里默认未写的假设（Econlib 明确以此为目标）；</p>
+<p>2. <strong>消除"假证明"</strong>：经济学论文中"显然""易证"掩盖的错误可以被机械检查出来；</p>
+<p>3. <strong>语义统一</strong>：同一概念在不同论文里的定义漂移，可由共享库约束；</p>
+<p>4. <strong>可组合</strong>：后续模型直接导入已证定理，而不是每次重造机器——这是累积性研究的真正意义。</p>
+<h2>六、前景判断</h2>
+<ul>
+<li><strong>短期（1—3年）</strong>：理论经济学内核继续库化，出现更多硕士/博士级形式化项目，AI 辅助写证明的工作流（Econlib 已明确提到语言模型辅助形式化）开始普及；</li>
+<li><strong>中期</strong>：金融数学、风险度量、计量理论（统计推断逻辑）跟进；</li>
+<li><strong>长期</strong>：应用经济学不会"Lean 化"——它的验证标准是数据与预测，不是证明。</li>
+</ul>
+<p>一句话：<strong>经济学正在经历"理论内核的 Lean 化"，而不是"经济学的 Lean 化"。</strong> 能被写成定理的部分会越来越可靠，不能被写成定理的部分，仍然只能交给数据和判断。</p>
+<hr>
+<p><strong>资料来源</strong></p>
+<ul>
+<li>Econlib（GitHub: danlyng/Econlib）及其论文 *Econlib: A Formal Library for Economic and Political Theory*（Daniel Lyng，2026-07-08，lean4.party）</li>
+<li>Isabelle AFP：Nipkow《Arrow and Gibbard-Satterthwaite》（2008）；Gammie《Some classical results in Social Choice Theory》（2008，2026 更新）</li>
+<li>TU Delft：Formalizing Economics in Lean 4（2026 硕士课题页）</li>
+<li>Hexagon 预印本《Arrow and Gibbard Satterthwaite Theorems in Lean》（2026-10）</li>
+</ul>
+</body></html>
