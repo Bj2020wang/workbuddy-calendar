@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lean4入门第一步_环境与学习_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>Lean 4 + Mathlib 入门第一步：从零开始</h1>
+<p>调研日期：2026-12-13　｜　面向：完全初学者（Windows）</p>
+<h2>零、准备</h2>
+<ul>
+<li>磁盘 <strong>≥ 15 GB</strong>（Mathlib 缓存 + 工具链约 10 GB）；</li>
+<li>内存 8 GB 起，16 GB 更舒服；</li>
+<li>能访问 GitHub（Mathlib 缓存从国外 CDN 下载，国内网络可能需要代理，见"常见问题"）；</li>
+<li>心态：Lean 报错是常态，编译器是你最好的老师。</li>
+</ul>
+<h2>一、安装 VS Code 与 Lean 4（推荐路线，最省心）</h2>
+<p>1. 下载安装 <strong>VS Code</strong>（官网 code.visualstudio.com），安装时勾选"添加到 PATH"；</p>
+<p>2. 打开 VS Code，进入扩展商店（Ctrl+Shift+X），搜索 <strong>"Lean 4"</strong>（发布者 leanprover），安装；</p>
+<p>3. 安装后打开任意 <code>.lean</code> 文件，或按 <strong>Ctrl+Shift+P</strong> 输入 <strong>"Lean 4: Install Lean"</strong>：</p>
+<ul>
+<li>扩展会自动安装 <strong>elan</strong>（Lean 版本管理器）和 Lean 工具链；</li>
+<li>左下角状态栏出现 "Lean 4" 图标即表示就绪。</li>
+</ul>
+<p>> 如果自动安装失败，可手动装 elan：去 GitHub 的 <strong>leanprover/elan</strong> Releases 页，下载 Windows 版压缩包（文件名含 <code>windows-msvc.zip</code>），解压后把其中的 <code>bin</code> 目录加入系统 PATH，然后在 PowerShell 里运行 <code>elan --version</code> 验证。</p>
+<h2>二、建一个 Mathlib 项目</h2>
+<p>在 PowerShell 里（任选一个空目录，比如 D:\proj）：</p>
+<p><code>`</code>powershell</p>
+<p>cd D:\proj</p>
+<p>lake new sfc math</p>
+<p>cd sfc</p>
+<p>lake exe cache get</p>
+<p>lake build</p>
+<p><code>`</code></p>
+<p>说明：</p>
+<ul>
+<li><code>lake new sfc math</code>：用 <strong>math 模板</strong>建项目，Mathlib 依赖已预配置；</li>
+<li><code>lake exe cache get</code>：下载预编译缓存（几 GB，几分钟到几十分钟，视网络）；</li>
+<li><code>lake build</code>：编译项目本体（有缓存后通常很快）；</li>
+<li>若使用 VS Code 扩展：命令面板里也有 <strong>"Lean 4: New Project"</strong>，向导可完成同样的事。</li>
+</ul>
+<h2>三、验证：写第一行真正的 Lean</h2>
+<p>打开项目里的示例文件（如 <code>Sfc.lean</code> 或 <code>Sfc/Basic.lean</code>），写入：</p>
+<p><code>`</code>lean</p>
+<p>import Mathlib</p>
+<p>#check Real.add_comm</p>
+<p>#eval 2 + 2</p>
+<p>example : 1 + 1 = 2 := by</p>
+<p>norm_num</p>
+<p><code>`</code></p>
+<p>把光标放到 <code>example</code> 一行：</p>
+<ul>
+<li>VS Code 右侧 <strong>Lean InfoView</strong> 显示 <strong>"No goals"</strong>——证明成功；</li>
+<li>出现红波浪线——读错误信息，这是日常。</li>
+</ul>
+<h2>四、学习路线（TPIL / MIL）</h2>
+<p><strong>总顺序：TPIL 打地基 → MIL 练手 → Natural Number Game 当游戏。</strong></p>
+<p>1. <strong>TPIL 4</strong>（Theorem Proving in Lean 4，在线免费）</p>
+<p>https://leanprover.github.io/theorem_proving_in_lean4/</p>
+<ul>
+<li>重点章节：第 1 章 Introduction、第 2 章 Dependent Type Theory、第 3 章 Propositions and Proofs、第 4 章 Quantifiers and Equality；</li>
+<li>初学者先读 1—3 章，跟着敲代码，不要只看。</li>
+</ul>
+<p>2. <strong>MIL</strong>（Mathematics in Lean，配套练习仓库）</p>
+<p>https://leanprover-community.github.io/mathematics_in_lean/</p>
+<ul>
+<li>第 1 章 Introduction、第 2 章 Basics、第 3 章 Logic；</li>
+<li>练习题在仓库里，按提示做，卡住就 <code>exact?</code> / <code>apply?</code> / <code>simp?</code> 求助。</li>
+</ul>
+<p>3. <strong>Natural Number Game</strong>（浏览器里玩，零安装）</p>
+<p>https://adam.math.hhu.de/</p>
+<p>用来熟悉 tactic 和证明手感。</p>
+<p><strong>必会的几把"锤子"：</strong></p>
+<table>
+<tr><th>命令</th><th>用途</th></tr>
+<tr><td>`rfl`</td><td>定义相等，一步到位</td></tr>
+<tr><td>`intro` / `exact` / `apply`</td><td>逻辑推演基本动作</td></tr>
+<tr><td>`rw [h]`</td><td>用等式重写</td></tr>
+<tr><td>`simp` / `simp?`</td><td>自动化简，`?` 会告诉你用了哪些引理</td></tr>
+<tr><td>`norm_num`</td><td>数值与算术</td></tr>
+<tr><td>`obtain` / `rcases`</td><td>拆解存在量词与合取</td></tr>
+</table>
+<h2>五、时间预期</h2>
+<ul>
+<li>安装 + 项目跑通：<strong>1—2 小时</strong>（主要是下载）；</li>
+<li>TPIL 1—3 章 + MIL 1—3 章：<strong>2—3 周</strong>（每天 1—2 小时）；</li>
+<li>有这两本打底，再动手写 SFC 项目就不会处处卡死。</li>
+</ul>
+<h2>六、常见问题</h2>
+<p>1. <strong><code>lake exe cache get</code> 很慢或失败</strong></p>
+<ul>
+<li>国内网络访问 GitHub/CDN 不稳定：换网络、开代理，或稍后重试；</li>
+<li>缓存很大（数 GB），耐心等待，不要中断后反复重来。</li>
+</ul>
+<p>2. <strong><code>lake build</code> 编译几小时</strong></p>
+<ul>
+<li>说明缓存没下全：确认 <code>lake exe cache get</code> 成功后才 build；</li>
+<li>Mathlib 版本要固定，不要随意 <code>lake update</code>。</li>
+</ul>
+<p>3. <strong>VS Code 一直 "Loading"</strong></p>
+<ul>
+<li>查看输出面板（View → Output → 选 Lean 4）里的错误；</li>
+<li>关闭重开 VS Code，或重启 Lean Server（命令面板 "Lean 4: Restart Server"）。</li>
+</ul>
+<p>4. <strong>不要从非官方渠道下载 Lean/Mathlib 二进制</strong>，只用官网与 GitHub 官方仓库。</p>
+<p>5. <strong>报错是常态</strong>：Lean 把"证明失败"写得很清楚，逐行读，逐行改。</p>
+<h2>七、下一步</h2>
+<p>装好、跑通、过完 TPIL/MIL 前几章之后，再按《SFC-Lean 落地方案》：</p>
+<p>1. 定义 <code>Sector / Flow / Instrument</code>；</p>
+<p>2. 写交易矩阵与资产负债表结构体；</p>
+<p>3. 证明"行和为零""净值总和为零"；</p>
+<p>4. 再用 SIM 模型做第一个实例。</p>
+<hr>
+<p><strong>说明</strong>：安装方式以 Lean 官方与 Lean4 VS Code 扩展为准；TPIL、MIL、Natural Number Game 均为官方/社区免费资源。命令细节可能随工具版本变化，以官方文档为准。</p>
+</body></html>
