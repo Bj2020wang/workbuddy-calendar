@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gh-proxy加速Lean安装_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>用 gh-proxy 加速 Lean 4 安装：具体做法</h1>
+<p>调研日期：2026-12-13　｜　实测环境：本机（Windows，4GB 内存，C 盘余 28.9GB）</p>
+<h2>一、gh-proxy 是什么、怎么用</h2>
+<p>gh-proxy 是一个<strong>网址前缀式代理</strong>：把任意 GitHub 下载链接前面加上 <code>https://gh-proxy.com/</code> 即可。</p>
+<p><code>`</code></p>
+<p>原始：https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-windows.zip</p>
+<p>加速：https://gh-proxy.com/https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-windows.zip</p>
+<p><code>`</code></p>
+<p><strong>本机实测（2026-12-13）：</strong></p>
+<table>
+<tr><th>线路</th><th>下载 Lean 工具链（237MB）速度</th></tr>
+<tr><td>GitHub 直连</td><td>**1.6 KB/s**（基本不可用）</td></tr>
+<tr><td>gh-proxy.com</td><td>**约 11.9 MB/s**（20 秒下完）</td></tr>
+<tr><td>gh-proxy.net</td><td>约 0.3 MB/s（慢，不推荐）</td></tr>
+<tr><td>普通国际带宽参考</td><td>约 4.8 MB/s（Cloudflare 测速）</td></tr>
+</table>
+<h2>二、完整安装步骤（PowerShell）</h2>
+<h3>第 1 步：用 gh-proxy 下载 elan</h3>
+<p><code>`</code>powershell</p>
+<p>$dl = "$env:USERPROFILE\Downloads"</p>
+<p>Invoke-WebRequest `</p>
+<p>"https://gh-proxy.com/https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-pc-windows-msvc.zip" `</p>
+<p>-OutFile "$dl\elan.zip"</p>
+<p>Expand-Archive "$dl\elan.zip" -DestinationPath "$env:USERPROFILE\elan" -Force</p>
+<p><code>`</code></p>
+<p>把 <code>C:\Users\Administrator\elan\bin</code> 加入用户 PATH（系统设置 → 环境变量，或命令）：</p>
+<p><code>`</code>powershell</p>
+<p>[Environment]::SetEnvironmentVariable(</p>
+<p>"Path",</p>
+<p>[Environment]::GetEnvironmentVariable("Path","User") + ";$env:USERPROFILE\elan\bin",</p>
+<p>"User")</p>
+<p><code>`</code></p>
+<p><strong>新开一个终端</strong>，验证：</p>
+<p><code>`</code>powershell</p>
+<p>elan --version</p>
+<p><code>`</code></p>
+<h3>第 2 步：查项目需要的 Lean 版本</h3>
+<p>Mathlib 项目根目录下有一个 <code>lean-toolchain</code> 文件，内容类似：</p>
+<p><code>`</code></p>
+<p>leanprover/lean4:v4.19.0</p>
+<p><code>`</code></p>
+<p>以这个版本号为准（版本必须完全一致，否则 elan 找不到工具链）。</p>
+<h3>第 3 步：用 gh-proxy 下载对应版本的工具链</h3>
+<p><code>`</code>powershell</p>
+<p>Invoke-WebRequest `</p>
+<p>"https://gh-proxy.com/https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-windows.zip" `</p>
+<p>-OutFile "$dl\lean.zip"</p>
+<p>Expand-Archive "$dl\lean.zip" -DestinationPath "C:\lean" -Force</p>
+<p><code>`</code></p>
+<p>解压后目录形如 <code>C:\lean\lean-4.19.0</code>（以实际为准），其中应有 <code>bin\lean.exe</code>。</p>
+<h3>第 4 步：把它注册给 elan</h3>
+<p><code>`</code>powershell</p>
+<p>elan toolchain link leanprover/lean4:v4.19.0 "C:\lean\lean-4.19.0"</p>
+<p>lean --version</p>
+<p><code>`</code></p>
+<p>链接名必须与项目 <code>lean-toolchain</code> 文件内容<strong>一字不差</strong>。</p>
+<h3>第 5 步：建项目、拉缓存</h3>
+<p><code>`</code>powershell</p>
+<p>cd D:\proj</p>
+<p>lake new sfc math</p>
+<p>cd sfc</p>
+<p>lake exe cache get</p>
+<p>lake build</p>
+<p><code>`</code></p>
+<p>> <strong>注意</strong>：<code>lake exe cache get</code>（Mathlib 缓存，数 GB）和 <code>lake</code> 自动拉取 Mathlib 源码<strong>不走 gh-proxy</strong>——它们由工具内部发起请求。先直连试试，若很慢，再挂系统代理或换网络。</p>
+<h2>三、gh-proxy 管不到的地方</h2>
+<p>1. <strong>lake 拉取 Mathlib 源码</strong>：git/https 直连 GitHub，速度取决于 codeload（本机实测约 1.1 MB/s），Mathlib 仓库较大，首次克隆需要耐心；</p>
+<p>2. <strong>Mathlib 缓存（oleans）</strong>：由缓存服务提供（Azure 存储），先直连试，慢则需代理；</p>
+<p>3. <strong>后续依赖更新</strong>：每次改 <code>lakefile</code> 都可能触发新的 GitHub 拉取。</p>
+<p>所以 gh-proxy 能解决"工具链下载"这个最卡脖子的问题，但解决不了全部。</p>
+<h2>四、国内更稳的方案：上海交大镜像（glean）</h2>
+<p>SJTUG 提供了 Lean 4 专用镜像适配工具 <strong>glean</strong>：安装 elan、安装 Lean 工具链、预拉项目依赖全部走国内镜像。</p>
+<p>参考文档：https://mirrors.sjtug.sjtu.edu.cn/docs/elan</p>
+<p>要点（以文档为准，版本可能更新）：</p>
+<p><code>`</code>sh</p>
+<h1>安装 elan（版本看文档给出的最新可用版本）</h1>
+<p>glean -install elan -version v3.1.1</p>
+<h1>安装指定版 Lean 工具链</h1>
+<p>glean -install lean --version 4.19.0</p>
+<h1>在 Lean 项目目录里运行 glean，可预拉依赖</h1>
+<p>glean</p>
+<p><code>`</code></p>
+<p>MIL 教材仓库也有镜像，可直接克隆：</p>
+<p><code>`</code>sh</p>
+<p>git clone --depth 1 https://mirror.sjtu.edu.cn/git/lean4-packages/mathematics_in_lean/</p>
+<p><code>`</code></p>
+<h2>五、安全与注意事项</h2>
+<p>1. <strong>gh-proxy 是第三方服务</strong>：不要通过它传输账号、密钥等敏感信息；二进制下载后如发布页提供校验值，尽量核对；</p>
+<p>2. 加速服务会变化、会失效，遇到 502/超时换一个镜像或换时间再试；</p>
+<p>3. <strong>版本必须精确匹配</strong> <code>lean-toolchain</code>，否则 <code>elan</code> 会去找一个本地不存在的工具链；</p>
+<p>4. 磁盘预留 ≥15GB；4GB 内存下只下缓存、不做全量编译；</p>
+<p>5. 安装完成后，最先跑通的是这个验证：</p>
+<p><code>`</code>lean</p>
+<p>import Mathlib</p>
+<p>#eval 2 + 2</p>
+<p>example : 1 + 1 = 2 := by norm_num</p>
+<p><code>`</code></p>
+<hr>
+<p><strong>说明</strong>：gh-proxy、SJTUG、elan/Lean 版本信息均以官方/镜像站当时页面为准；本文实测数据来自本机 2026-12-13 的下载测试。</p>
+</body></html>
