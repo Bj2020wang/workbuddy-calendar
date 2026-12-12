@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFC-Lean落地方案_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>想做"SFC-Lean"这一步，具体怎么做？</h1>
+<p>调研日期：2026-12-13　｜　目标：把 SFC 核算内核做成 Lean 库，并跑通 Godley–Lavoie 模型</p>
+<h2>先定一个务实的目标</h2>
+<p><strong>不要一上来就"形式化宏观经济学"。</strong> 最小可行目标（MVP）：</p>
+<p>> 用 Lean 4 定义部门、工具、交易流与资产负债表，把三条会计恒等式证明成定理，并把 Godley–Lavoie 最简模型 SIM 做成满足这些定理的实例。</p>
+<p>做到这一步，就是一个可以发 GitHub、写技术报告、甚至投 arXiv 的成果。单人预计 <strong>3—6 个月</strong>（有编程/数学基础则更快），最大门槛是 Mathlib 而不是经济学。</p>
+<h2>第 0 步：环境与基础（2 周）</h2>
+<p>1. 安装 <strong>Lean 4</strong>（<code>elan</code> 管理工具链）+ VS Code 的 Lean4 插件；</p>
+<p>2. 学习路径（按顺序）：</p>
+<ul>
+<li><strong>Theorem Proving in Lean 4</strong>（TPIL）前 4 章：命题、量词、归纳类型、结构体；</li>
+<li><strong>Mathematics in Lean</strong>（MIL）前 3 章：集合、函数、求和、矩阵；</li>
+<li>官网的 <strong>Natural Number Game</strong> 可当热身；</li>
+</ul>
+<p>3. 新建项目：</p>
+<p><code>`</code></p>
+<p>lake new sfc-lean</p>
+<h1>lakefile 中加入 mathlib 依赖（按 Mathlib 官方文档的 rev 固定版本）</h1>
+<p>lake exe cache get   # 下载预编译缓存，避免本地编译几小时</p>
+<p><code>`</code></p>
+<p>注意：Mathlib 首次构建磁盘占用约 7—10 GB，网络与机器要给力；<strong>务必固定 Mathlib 版本</strong>，否则频繁 API 变动会让你怀疑人生。</p>
+<h2>第 1 步：只做核算内核（3—4 周）</h2>
+<p>先做"类型系统"，不做经济学。示意代码（需按 Mathlib API 调整）：</p>
+<p><code>`</code>lean</p>
+<p>import Mathlib</p>
+<p>variable (S F I : ℕ)          -- 部门数、交易流数、工具数</p>
+<p>abbrev Sector     := Fin S</p>
+<p>abbrev Flow       := Fin F</p>
+<p>abbrev Instrument := Fin I</p>
+<p>abbrev Period     := ℕ</p>
+<p>-- 某一期的交易矩阵：每个 flow 在各部门的净额，行和必须为零</p>
+<p>structure TMatrix where</p>
+<p>val      : Flow → Sector → ℚ</p>
+<p>balanced : ∀ f, ∑ s : Sector, val f s = 0</p>
+<p>-- 某一期末的资产负债表：资产为正、负债为负，各工具列和为 0（封闭经济）</p>
+<p>structure BSheet where</p>
+<p>val      : Sector → Instrument → ℚ</p>
+<p>balanced : ∀ i, ∑ s : Sector, val s i = 0</p>
+<p>-- 部门净值</p>
+<p>def netWorth (B : BSheet) (s : Sector) : ℚ := ∑ i, B.val s i</p>
+<p><code>`</code></p>
+<p><strong>第一个要证的定理</strong>：全体部门净值之和为零（封闭经济）。</p>
+<p><code>`</code>lean</p>
+<p>theorem total_net_worth_zero (B : BSheet) : ∑ s, netWorth B s = 0 := by</p>
+<p>simp only [netWorth]</p>
+<p>rw [Finset.sum_comm]</p>
+<p>...</p>
+<p>-- 其他核心理念：</p>
+<p>-- 存量演化：B (t+1) = B t + 流量</p>
+<p>-- 部门预算约束：Δ净值 s = 收入 s − 支出 s</p>
+<p><code>`</code></p>
+<p><strong>几个关键设计选择：</strong></p>
+<table>
+<tr><th>选择</th><th>建议</th><th>理由</th></tr>
+<tr><td>数域</td><td>用 **ℚ（有理数）**</td><td>会计是精确的；避免 ℝ 的近似与类型麻烦</td></tr>
+<tr><td>时间</td><td>离散 `ℕ` 索引</td><td>SFC 模型本质是差分方程，连续时间不必要</td></tr>
+<tr><td>矩阵形状</td><td>行 = 流量/工具，列 = 部门，**每行和为 0**</td><td>忠实于 Godley–Lavoie 交易矩阵</td></tr>
+<tr><td>行为方程</td><td>做成 `structure` 的字段（函数 + 假设）</td><td>行为层只作参数，不作公理</td></tr>
+<tr><td>不要做的事</td><td>不要先做连续统假设、概率、预期</td><td>先用最小内核跑通</td></tr>
+</table>
+<h2>第 2 步：做 SIM 模型实例（4—6 周）</h2>
+<p>按 Godley–Lavoie 第 3 章：</p>
+<p>1. 定义三个部门（家庭、政府、生产）与两个工具（货币、产出）；</p>
+<p>2. 把 SIM 的每期交易写成 <code>TMatrix</code> 实例，<strong>证明它满足行和为零</strong>——这就是"模型会计闭合"的机器证明；</p>
+<p>3. 行为方程（消费 = α·收入 + β·财富）作为 <code>Model</code> 结构体的字段；</p>
+<p>4. 证明：<code>给定行为参数，模型每期满足部门预算约束</code>；</p>
+<p>5. 想跑数值，不必在 Lean 里做仿真：把矩阵与参数导出为 JSON/CSV，用 Python 仿真即可——<strong>Lean 负责证明，Python 负责算账</strong>。</p>
+<h2>第 3 步：扩展与产出（2—4 个月）</h2>
+<ul>
+<li>按同样套路扩展到 PC（资产组合）、LP（流动性偏好）；</li>
+<li>每个模型配"语义测试"：用小数值例子验证定理不是空对空（Econlib 的做法值得抄）；</li>
+<li>写 10—20 页技术报告：动机（SFC 模型常见会计错误）、设计（类型系统）、定理清单、实例；</li>
+<li>发 GitHub + arXiv（econ.GN 或 cs.LO），在 Lean Zulip 社区发帖求 review。</li>
+</ul>
+<h2>第 4 步：借力与协作</h2>
+<ul>
+<li><strong>Econlib</strong>（danlyng/Econlib）已把微观理论形式化，可直接作依赖或参考其结构；作者 Daniel Lyng 的论文说明了"语言模型辅助形式化"的工作流；</li>
+<li><strong>Oikos</strong>（hyperpolymath）用线性类型做 SFC DSL，虽非 Lean，但其"会计不闭合无法编译"的设计目标可以直接借鉴；</li>
+<li>Lean Zulip 有活跃社区，提问成本低；</li>
+<li>学术上可关注形式化方法会议（如相关 workshop）与计算经济学方向，先以技术报告积累引用。</li>
+</ul>
+<h2>常见坑（按踩到的概率排序）</h2>
+<p>1. <strong>Mathlib 版本漂移</strong>：<code>lake update</code> 后大量 API 破坏——固定 rev，别乱升；</p>
+<p>2. <strong>想一口气做全模型</strong>：先从"一个恒等式一个定理"开始，小步提交；</p>
+<p>3. <strong>AI 幻觉证明</strong>：让 AI 写 Lean 草稿可以，但<strong>必须过编译器</strong>；<code>sorry</code> 是敌人，不是朋友；</p>
+<p>4. <strong>类型设计返工</strong>：矩阵的行列约定先想清楚（SFC 记账习惯与线性代数习惯相反），中途改会痛；</p>
+<p>5. <strong>无人评审</strong>：单人项目容易自嗨——尽早公开、尽早让人挑错；</p>
+<p>6. <strong>低估文档</strong>：每个定义配经济学解释，否则半年后自己都看不懂。</p>
+<h2>时间表一览</h2>
+<table>
+<tr><th>阶段</th><th>时间</th><th>产出</th></tr>
+<tr><td>环境与基础</td><td>2 周</td><td>Lean/Mathlib 跑通，TPIL/MIL 前几章</td></tr>
+<tr><td>核算内核</td><td>3—4 周</td><td>交易矩阵、资产负债表、守恒定理</td></tr>
+<tr><td>SIM 实例</td><td>4—6 周</td><td>第一个"会计闭合"的完整模型证明</td></tr>
+<tr><td>PC/LP 扩展</td><td>2—3 个月</td><td>三个模型族 + 语义测试</td></tr>
+<tr><td>报告与发布</td><td>2—4 周</td><td>GitHub 仓库 + 技术报告/arXiv</td></tr>
+</table>
+<h2>一句话</h2>
+<p><strong>先当"会计编译器"做，别当"经济学理论"做。</strong> 把交易矩阵和三条恒等式做成 Lean 里"不闭合就编译不过"的类型，再往里装模型——这条路最短，也最可能做成。</p>
+<hr>
+<p><strong>说明</strong>：环境与学习路径据 Lean 4/Mathlib 官方文档；Econlib、Oikos 见公开仓库；时间估计为个人项目经验性判断。</p>
+</body></html>
