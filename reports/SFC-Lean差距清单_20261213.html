@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SFC-Lean差距清单_20261213</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>sfc-lean 与“完整 SFC Lean 化”的差距清单</h1>
+<p><strong>评估日期</strong>：2026-12-13</p>
+<p><strong>评估对象</strong>：<code>Bj2020wang/sfc-lean</code>（提交 <code>c48295e</code>）</p>
+<p><strong>结论一句话</strong>：核算内核与关键机制已形式化，可视为“核心骨架完成”；但按 Godley–Lavoie 意义上的完整 SFC 模型族衡量，仍有明显差距，尚未“全部完成”。</p>
+<hr>
+<h2>一、已经完成的部分</h2>
+<table>
+<tr><th>层次</th><th>已覆盖内容</th><th>代表模块/定理</th></tr>
+<tr><td>核算内核</td><td>交易矩阵行和为零、资产负债表列和为零、存量演化、部门预算</td><td>`Basic`：`total_net_worth_zero`、`closing_balanced`、`total_net_lending_zero`</td></tr>
+<tr><td>封闭经济</td><td>SIM、货币+债券 PC、财政规则、一次性冲击</td><td>`SIM`、`PC`、`Rule`、`Shock`</td></tr>
+<tr><td>开放经济</td><td>三缺口、净外国资产累积、两国镜像、浮动汇率与 UIP</td><td>`OPEN`、`NFA`、`FLOAT`</td></tr>
+<tr><td>银行体系</td><td>内生货币、贷款创造存款、坏账核销、银行+PC、银行+开放经济</td><td>`BANK`、`BANKPC`、`OPENBANK`</td></tr>
+<tr><td>金融周期</td><td>信贷繁荣/萧条、杠杆动态、资本注入、逆周期缓冲</td><td>`CREDIT`</td></tr>
+<tr><td>货币政策</td><td>准备金约束、放贷能力、公开市场操作、利率走廊、最后贷款人</td><td>`RESERVE`、`INTERBANK`</td></tr>
+<tr><td>集成模型</td><td>六部门五工具、行为层消费、长路径国债缺口、冲击脉冲响应</td><td>`MACRO`、`MACROB`</td></tr>
+<tr><td>验证</td><td>无 `sorry`/`axiom`、97 个编译期数值实例、三套 Python 交叉验证</td><td>`Tests`、`scripts/`</td></tr>
+<tr><td>外部接口</td><td>Econlib 的 `AggregateFunctional` 与 `ClearsMarket` 接口</td><td>`Bridge/Econlib`</td></tr>
+</table>
+<p>这些内容回答的是“账是否平、关键机制是否按会计约束运行”，而不是“完整 SFC 理论体系是否已全部形式化”。</p>
+<hr>
+<h2>二、差距清单</h2>
+<p>优先级说明：<strong>P0</strong> = 不补就无法称为完整 SFC；<strong>P1</strong> = 主流 SFC 模型族的核心部件；<strong>P2</strong> = 扩展与应用层。</p>
+<h3>P0：完整性的硬缺口</h3>
+<table>
+<tr><th>#</th><th>维度</th><th>现状</th><th>差距</th><th>验收标准</th></tr>
+<tr><td>1</td><td>完整交易流量矩阵</td><td>已有多套简化矩阵（SIM/PC/OPEN/BANK/MACRO）</td><td>尚未建立一个覆盖全部部门×全部工具的**统一交易流量矩阵**，并证明所有模型都是它的实例</td><td>一个主矩阵 + 各模型嵌入定理；所有流量行和为零由同一结构保证</td></tr>
+<tr><td>2</td><td>重估账户与 holding gains</td><td>`FLOAT` 有汇率估值效应；其余模型基本按历史成本</td><td>缺资本利得、汇率重估、债券价格变动的完整重估账户，以及“存量变动 = 流量 + 重估”的分解</td><td>形式化 revaluation matrix；证明期末存量 = 期初 + 流量 + 重估</td></tr>
+<tr><td>3</td><td>行为微观基础</td><td>消费函数为简化形式；企业借款是残差；银行行为是规则</td><td>缺最优化消费/储蓄、组合选择、投资、生产、定价、工资与就业；缺预期形成</td><td>至少一套优化行为（如跨期消费/资产组合）与核算层解耦并可替换；证明行为自洽</td></tr>
+<tr><td>4</td><td>全系统稳定性</td><td>只证明了国债/债务缺口按 $(1+r)$ 或 $(1+\lambda r)$ 演化</td><td>缺多存量系统（货币、债券、贷款、存款、资本、对外资产）的联合稳态与稳定性（矩阵/Jacobian 判据）</td><td>给出六部门系统的稳态条件与局部稳定性定理，而非单一缺口</td></tr>
+<tr><td>5</td><td>一般均衡接口</td><td>Econlib 只接了聚合与单商品市场出清</td><td>未接入 `MeasureEconomy`、`WalrasianEquilibrium`、偏好、福利与存在性结果</td><td>把 SFC 会计嵌入 Econlib 的 `MeasureEconomy`/`WalrasianEquilibrium`，并证明兼容</td></tr>
+<tr><td>6</td><td>数据校准与回测</td><td>数值例均为语义测试</td><td>无现实数据校准、无与 Godley–Lavoie 基准仿真或统计数据的逐期比对</td><td>一套可复现校准流程 + 与基准模型/数据的误差指标</td></tr>
+</table>
+<h3>P1：主流 SFC 模型族的核心部件</h3>
+<table>
+<tr><th>#</th><th>维度</th><th>现状</th><th>差距</th><th>优先级</th></tr>
+<tr><td>7</td><td>组合选择与流动性偏好</td><td>只有货币/债券的简化分配（$\lambda$）</td><td>缺多资产组合（货币、债券、贷款、对外资产）、Tobin 式资产需求、利率与风险溢价</td><td>P1</td></tr>
+<tr><td>8</td><td>生产、增长与存货</td><td>六部门是制度部门，不是生产部门；无固定资本与存货</td><td>缺生产函数、投资、资本积累、折旧、存货与产能利用率</td><td>P1</td></tr>
+<tr><td>9</td><td>通胀与工资—价格</td><td>无价格水平、工资、就业与 Phillips 曲线</td><td>缺工资谈判、定价规则、通胀动态、通胀目标制与货币政策规则</td><td>P1</td></tr>
+<tr><td>10</td><td>完整开放经济</td><td>有三缺口、NFA、UIP 与估值效应</td><td>缺两国完整贸易/收入/金融流量、汇率制度切换、外汇储备与央行干预</td><td>P1</td></tr>
+<tr><td>11</td><td>金融脆弱性与 Minsky</td><td>信贷周期是两态简化模型</td><td>缺违约、抵押品、期限错配、银行挤兑、影子银行与宏观审慎工具的完整链条</td><td>P1</td></tr>
+<tr><td>12</td><td>政府财政细节</td><td>有支出、税收、国债与财政规则</td><td>缺税种/转移支付、社保、债务管理、央行利润上缴等完整预算结构</td><td>P1</td></tr>
+<tr><td>13</td><td>异质性与分配</td><td>代表性家庭/企业</td><td>缺家庭异质性、收入/财富分布、企业规模分布与跨部门分配</td><td>P1</td></tr>
+</table>
+<h3>P2：扩展与应用层</h3>
+<table>
+<tr><th>#</th><th>维度</th><th>差距</th><th>优先级</th></tr>
+<tr><td>14</td><td>多部门/投入产出</td><td>缺投入产出矩阵、区域/城市 SFC、产业链关联</td><td>P2</td></tr>
+<tr><td>15</td><td>环境与能源 SFC</td><td>缺碳排、能源、资源存量与绿色政策的核算接口</td><td>P2</td></tr>
+<tr><td>16</td><td>随机冲击与不确定性</td><td>冲击目前是确定性一次性/永久冲击；缺随机过程、蒙卡与风险溢价</td><td>P2</td></tr>
+<tr><td>17</td><td>学习与异质预期</td><td>缺适应性预期、学习算法、 Agent-Based 接口</td><td>P2</td></tr>
+<tr><td>18</td><td>文档与教程</td><td>有技术报告与 README，但缺逐模型教程、API 文档与英文 arXiv 全文</td><td>P2</td></tr>
+<tr><td>19</td><td>工程可移植性</td><td>本地 Mathlib 路径依赖；CI 迁移需改 git 依赖/缓存</td><td>P2</td></tr>
+<tr><td>20</td><td>许可与发布</td><td>项目自身 LICENSE 尚未确定；Econlib 子集已按 Apache-2.0 归属</td><td>P2</td></tr>
+</table>
+<hr>
+<h2>三、按“完成”标准衡量的判断</h2>
+<p>如果把“SFC 的 Lean 化全部完成”定义为以下五条同时满足：</p>
+<p>1. 覆盖 Godley–Lavoie 教科书的核心模型族（封闭/开放、组合选择、银行、生产增长、通胀、政策规则）；</p>
+<p>2. 每个模型都有统一的交易矩阵、重估账户与部门预算，而不是各自简化；</p>
+<p>3. 有全系统稳态与稳定性定理，而不只是债务缺口；</p>
+<p>4. 行为层有可替换的优化微观基础，并与核算层解耦；</p>
+<p>5. 有数据校准、可复现实验与英文技术报告。</p>
+<p>那么当前状态是：<strong>第 1 条部分满足，第 2、3、4、5 条尚未满足</strong>。因此更准确的表述是：</p>
+<p>> <strong>核心会计与关键机制已 Lean 化；完整 SFC 模型族尚未全覆盖。</strong></p>
+<p>按工作量粗分，现有成果大约完成了“核算内核 + 入门/若干核心扩展”的部分；组合选择、生产增长、通胀、完整开放经济、一般均衡接口与数据校准仍是下一阶段的主体工作。</p>
+<hr>
+<h2>四、建议的里程碑（不含日期承诺）</h2>
+<p><strong>M1：把“账”做完整</strong></p>
+<ul>
+<li>统一交易流量矩阵 + 重估账户；</li>
+<li>六部门系统的联合稳态与局部稳定性；</li>
+<li>现有 17 个模块全部嵌入统一矩阵。</li>
+</ul>
+<p><strong>M2：把“行为”做厚</strong></p>
+<ul>
+<li>组合选择/流动性偏好；</li>
+<li>生产、投资、存货与增长；</li>
+<li>工资—价格—通胀；</li>
+<li>至少一套优化行为与核算层解耦。</li>
+</ul>
+<p><strong>M3：把“开放与金融”做全</strong></p>
+<ul>
+<li>两国完整 SFC（贸易、收入、金融流量、汇率制度）；</li>
+<li>违约、抵押、期限错配、银行挤兑与宏观审慎；</li>
+<li>政府预算细节与央行利润。</li>
+</ul>
+<p><strong>M4：把“验证与发布”做扎实</strong></p>
+<ul>
+<li>Econlib <code>MeasureEconomy</code>/<code>WalrasianEquilibrium</code> 级对接；</li>
+<li>数据校准与基准模型/数据回测；</li>
+<li>英文 arXiv 版技术报告、教程与可移植 CI。</li>
+</ul>
+<hr>
+<h2>五、一句话总结</h2>
+<p><strong>不是“全部完成”，而是“核心骨架完成、模型族待补”。</strong> 当前成果足以支撑“SFC 核算可以机器检查”这一主张；要支撑“完整 SFC 理论已 Lean 化”，还需按上表 P0/P1 继续推进。</p>
+</body></html>
