@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSS设计方法与TS的关系_20261215</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>CSS 的设计方法，以及 TS 文件是不是负责 CSS 的</h1>
+<p>调研日期：2026-12-15</p>
+<p>对象：www.timetodolist.com 的样式体系（构建产物 assets/index-TmMIg5Zx.css 与 index-CuZ3PERb.js 实测）</p>
+<h2>一、CSS 也有设计方法：Design Token（设计令牌）</h2>
+<p>把颜色、圆角、阴影、间距这类"设计决定"集中定义一次，全站引用，而不是每个组件各写各的。这个站用的就是最基础的形态——CSS 自定义属性（CSS 变量），定义在样式文件开头的 <code>:root</code> 里：</p>
+<ul>
+<li>颜色：<code>--bg:#ebecf5</code>、<code>--surface:#f0f1f8</code>、<code>--text-primary:#2d4059</code>、<code>--text-secondary</code>、<code>--text-muted</code>、<code>--accent:#5b6abf</code>、<code>--accent-light</code>、<code>--accent-bright</code>、<code>--success</code>、<code>--warning</code>、<code>--danger</code>、<code>--info</code></li>
+<li>阴影（新拟态的两侧阴影）：<code>--shadow-dark:#c0c6d8</code>、<code>--shadow-light:#ffffff</code></li>
+<li>圆角：<code>--radius:18px</code>、<code>--radius-sm:12px</code>、<code>--radius-xs:8px</code></li>
+</ul>
+<p>组件只引用变量（<code>background: var(--surface)</code>），不直接写色值。所以改一个颜色只动一处。</p>
+<p>更完整的做法通常分三层：</p>
+<p>1. 原始色板（primitive）：<code>--blue-500:#5b6abf</code>、<code>--gray-50:#f0f1f8</code> 等，只放"材料"；</p>
+<p>2. 语义令牌（semantic）：<code>--surface</code>、<code>--accent</code>、<code>--text-primary</code>，回答"用在哪"；</p>
+<p>3. 主题覆盖：<code>[data-theme="dark"] { --surface:#1e2230; ... }</code>，切换主题只覆盖语义层，组件无感。</p>
+<p>现状里有两个没接上的点：</p>
+<ul>
+<li><code>--bg:#ebecf5</code> 定义了但全站没有引用；页面底色实际是 <code>body</code> 里硬编码的渐变 <code>linear-gradient(135deg,#d8def0,#ece5f5,#dee5ef)</code>。想换象牙白，最好把它也收进 <code>--bg</code> 变量再引用。</li>
+<li>设置里存了 <code>theme:"light"</code>，但代码里没有任何读取它做切换的逻辑，也没有 <code>data-theme</code> 覆盖。想支持深色/换肤，补一个用 JS 设 <code>document.documentElement.dataset.theme</code> 的入口即可。</li>
+</ul>
+<h2>二、TS 文件负责 CSS 吗？——通常不负责</h2>
+<p>这个站的构建产物里：样式全部在 <code>assets/index-TmMIg5Zx.css</code>（约 34KB）；JS 包（index/vendor/cloudbase）里检索不到颜色和背景定义（<code>background</code>、<code>--bg</code> 在 JS 中均无命中）。也就是说：TS（源码）是逻辑与类型层，编译成 JS；CSS 是独立文件，构建时被抽出来、加哈希后加载。两者是并列关系，不是谁负责谁。</p>
+<p>TS 和 CSS 会有关系的几种常见情况：</p>
+<p>1. 入口 TS 里 <code>import './style.css'</code>——Vite/Webpack 把 CSS 抽成独立文件（本项目构建产物就是这种结果，index.html 用 <code><link></code> 引进来的）；</p>
+<p>2. 组件里写 <code>className</code> / 条件类名——TS 负责挑类名，样式仍归 CSS；</p>
+<p>3. CSS-in-JS（styled-components、emotion）或内联 style 对象——只有这时样式才写在 TS/TSX 里；</p>
+<p>4. 原子类框架的配置：<code>tailwind.config.ts</code>、<code>uno.config.ts</code>——设计令牌放在 TS 配置里，组件写类名；</p>
+<p>5. 构建配置：<code>vite.config.ts</code> 管 CSS 压缩、分包、主题预处理等。</p>
+<p>判断一个项目属于哪种：看颜色值落在 <code>.css</code> 还是 <code>.ts/.tsx</code> 里。这个站落在 <code>.css</code>，所以 TS 不管样式。</p>
+<h2>三、落地建议</h2>
+<p>1. 颜色/阴影/圆角继续集中放 <code>:root</code>，把 body 渐变换成 <code>var(--bg)</code>，实现"一处改全站"；</p>
+<p>2. 要主题化就加 <code>[data-theme]</code> 语义覆盖 + 设置页读取 <code>settings.theme</code> 并写到 <code><html></code>；</p>
+<p>3. 不要在 TS/JS 里写死颜色、内联背景；图标颜色也用 <code>currentColor</code> / 变量；</p>
+<p>4. 如果源码里有 <code>tailwind.config.ts</code> 之类的 TS 配置，那是"令牌配置"不是"写样式"，两者别混为一谈。</p>
+</body></html>
