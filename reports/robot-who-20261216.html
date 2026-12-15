@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>具身智能路径谁在做_20261216</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>这条具身智能路径有人在做吗？——全球实践盘点（2026年12月）</h1>
+<p><strong>调研日期：2026年12月16日｜承接：《具身智能训练路径分析：像训 LLM 一样训机器人》（2026-12-16）</strong></p>
+<h2>一、直接回答</h2>
+<p><strong>有，而且是当前头部玩家的主流方向；但没有一家把整条链路全打通。</strong> 各家的做法基本落在「判卷器+并行仿真+简单动作强化学习+技能组合+真机校准+数据回流」这条路径的其中两三个环节上；离 LLM 的 RLVR 那种「自动判卷、自动回流、完全闭环」还有明显距离。</p>
+<p>最接近完整形态的三类样本：<strong>银河通用</strong>（合成仿真数据为主+真机为辅+工业数据回流）、<strong>NVIDIA</strong>（Isaac Lab 并行仿真 + GR00T 系列 + 世界动作模型）、<strong>Physical Intelligence</strong>（π*0.6 用真机经验做 RL 边干边学）。</p>
+<h2>二、分环节看谁在做</h2>
+<h3>1. 大规模并行仿真 + 基础动作强化学习</h3>
+<ul>
+<li><strong>银河通用（Galbot）</strong>：明确「合成仿真数据为主、真机数据为辅」。王鹤（2026-04 环球时报专访）说小脑负责「怎么操作」，靠「在仿真器里成千上万次演练、几千只手同时学习」的大规模 RL；大脑负责规划，以真实数据为主。构建百亿级具身智能数据集；2026 春晚与总台合作完成盘核桃、捡玻璃碎片、货架取货、叠衣服、串烤肠五项精细作业。</li>
+<li><strong>NVIDIA Isaac Lab</strong>：GPU 并行仿真平台（Isaac Lab 3.0、Arena 评测环境层、Newton 物理引擎）；与 Hugging Face LeRobot 打通，GR00T N 系列与 Isaac Lab 配套使用。</li>
+<li><strong>学术：DexFlyWheel</strong>（NeurIPS 2025 Spotlight，arXiv:2509.23829，哈工大/北大）：单条 VR 遥操示范 → 数据增强 + 残差 RL 飞轮 → 成功轨迹过滤再增强；挑战测试集成功率 16.5%→81.9%，500 条成功轨迹 2.4 小时采齐，真机迁移 78.3%/63.3%。正是「从简单动作叠代 + 自动判卷 + 数据飞轮」的范例。</li>
+<li><strong>RL 基础设施</strong>：RLinf v0.3、verl-vla 提供 GR00T/π0.5 在 Isaac Lab、RoboCasa、LIBERO、ManiSkill 等仿真里的 RL 后训练流水线——说明「仿真里放大规模 RL」已是工程共识。</li>
+</ul>
+<h3>2. 判卷器 / 自动评测（最大卡点的现状）</h3>
+<ul>
+<li>中信建投 2026-12 报告把行业造数引擎总结为五步：<strong>真实采集—虚拟扩容—仿真评测—真机验证—持续学习</strong>，「仿真评测」被列为标准环节。</li>
+<li>仿真基准（LIBERO、ManiSkill、RoboCasa、Isaac Lab Arena）本身内置自动成功判定，<strong>但奖励大量靠人工设计</strong>：DexFlyWheel 明确承认依赖手写奖励，LLM 生成奖励是未来工作。</li>
+<li><strong>结论：判卷器仍是半人工资产，尚未做到 LLM 那种「答案自动可判对错」的 RLVR 级自动化——这是没人解决的那把锁。</strong></li>
+</ul>
+<h3>3. 技能组合与长程任务</h3>
+<ul>
+<li><strong>Physical Intelligence π*0.6（RECAP）</strong>（arXiv:2511.14759，RSS 2026）：长程任务（叠衣、纸箱组装、做咖啡）真实环境作业；最难任务吞吐 >2 倍、失败率约降 50%；有分析称两轮 RECAP 后人没有给任何示范/纠偏的对抗性叠衣任务达 97%。</li>
+<li><strong>NVIDIA GR00T + verl-vla</strong>：GR1 长程 12 步任务，RECAP 在 Isaac Lab Arena 上 12%→34%；DSRL 不重新训练基座平均 +15.2%。</li>
+<li>行业已共识「快慢双系统」：高层规划/指令分解 + 低层技能执行，分层验收。</li>
+</ul>
+<h3>4. 真机校准 / 在线强化学习</h3>
+<ul>
+<li><strong>Physical Intelligence</strong>：π*0.6 的关键是 RECAP——把示范、自主 rollout、人工纠偏统一进优势条件化训练，号称「边干边学」；后续 RLT 用一个小 actor-critic 每秒更新数百次，真机经验 15 分钟到数小时即可学会细活（插线、拧小螺丝）。</li>
+<li><strong>银河通用</strong>：2026-12-09 发布 AstraBrain URA——跨本体自适应<strong>真机强化学习</strong>算法，用少量真实运动数据自动学习本体与仿真的动力学差异，复杂舞蹈调参从数周缩短到 10 分钟以内。</li>
+<li><strong>学术</strong>：伯克利 SuperMimic（CoRL 2026 报道）可微世界模型单 GPU 约 3 小时训练，已在宇树 G1 上部分动作真机迁移；Real2Sim2Real 闭环逐步工程化。</li>
+</ul>
+<h3>5. 世界模型：当加速器用的人越来越多，但仍非「数字孪生」</h3>
+<ul>
+<li><strong>NVIDIA GR00T-Dreams / DreamGen</strong>（2025-05）：单条示范→合成视频→逆动力学恢复伪动作→训练策略，GR1 学会 22 个新行为、泛化到 10 个未见环境。GR00T 2 / DreamZero 进一步联合预测视频+动作（2026 年底）。</li>
+<li><strong>1X World Model</strong>（2026-01）：训练于互联网视频+第一视角人类数据+NEO 数据，生成任务视频再转成人形动作，已集成进 NEO。</li>
+<li><strong>DreamDojo</strong>（2026-02）：Cosmos-Predict2.5 在约 4.47 万小时人类交互视频上预训练，用于策略评估，与真机成功率相关性 r=0.995。</li>
+<li><strong>Google DeepMind Genie 3</strong>：可交互实时世界模型，定位为智能体训练/评测环境。</li>
+<li><strong>银河通用 WAM 世界动作模型</strong>（2026-12-09 发布）：融合人类视频与机器人动作，支持跨本体、跨工具。行业还提出「World Action Models」新概念（Cosmos 3 等）。</li>
+<li>共同的话术：世界模型先落在<strong>策略评估</strong>和<strong>合成数据</strong>，而不是 1:1 物理世界数字孪生——与我们此前的判断一致。</li>
+</ul>
+<h3>6. 数据飞轮与回流：最大缺口</h3>
+<ul>
+<li>智元：Genie Evolver 百台级分布式真机强化学习 + AGIBOT WORLD 数据集；提出分层数据金字塔 + 部署回流数据飞轮。</li>
+<li>宇树被点名「出货量≠数据飞轮」（2026-12 观点网）：客户侧轨迹归属客户，真机数据难连续回流；招股书募投仍把「大规模真实数据集、自动标注、数据飞轮」列为待建。</li>
+<li>行业观察：<strong>部署出去的机器人回传数据不到 5%</strong>（多为失败案例）；专家给的「数据配方」是互联网视频约 70% + 仿真合成约 25% + 真机遥操/动捕约 5%。</li>
+<li>学术侧：DexFlyWheel 是「自改进数据飞轮」的代表；券商总结的「真实采集—虚拟扩容—仿真评测—真机验证—持续学习」正成为行业模板（仿真合成成本约为真机的 1%）。</li>
+</ul>
+<h2>三、与我们提出的路径对照</h2>
+<table>
+<tr><th>我们提出的环节</th><th>谁在做</th><th>做到什么程度</th></tr>
+<tr><td>判卷器先行</td><td>仿真基准内置成功判定；行业把「仿真评测」列为标准环节</td><td>半自动，奖励多靠手写，未到 RLVR 级</td></tr>
+<tr><td>百万并行仿真试错</td><td>银河通用、NVIDIA Isaac Lab、RLinf/verl-vla</td><td>已规模化，但仿真保真度/接触物理仍是瓶颈</td></tr>
+<tr><td>简单动作→组合→长程</td><td>银河通用（小脑）、π*0.6（长程任务）、GR00T+RECAP（12%→34%）</td><td>已跑通样板，长程成功率仍偏低</td></tr>
+<tr><td>真机小样本校准</td><td>π*0.6 RECAP、银河通用 URA、SuperMimic、Real2Sim2Real</td><td>已有真机 RL 落地，但人工纠偏仍重</td></tr>
+<tr><td>世界模型当加速器</td><td>GR00T-Dreams、1XWM、DreamDojo、Genie 3、WAM</td><td>多用于评估/造数据，未成完全替代</td></tr>
+<tr><td>失败回流数据飞轮</td><td>智元 Genie Evolver、DexFlyWheel；宇树缺位</td><td>回传 <5%，自动化闭环未打通</td></tr>
+</table>
+<h2>四、结论</h2>
+<p>1. <strong>有人在这样做，且这不是小众路线</strong>：合成仿真为主+真机为辅+仿真评测+真机验证+持续学习，已经写进头部公司（银河通用、智元）和券商行业报告的「标准打法」。</p>
+<p>2. <strong>但没有任何一家把 LLM 式的完整闭环打通</strong>：判卷器仍靠手写奖励，真机数据回流不足 5%，长程成功率与跨本体泛化仍有硬缺口——这正说明这条路径还是蓝海，创新空间在 Embedding、目标函数、奖励自动化和飞轮工程，而不是推倒重来。</p>
+<p>3. <strong>最值得跟踪的样本</strong>：银河通用（简单动作仿真大量叠代+工业 500 场景 100 万小时自主作业+2026-12 真机 RL 与 WAM）、Physical Intelligence π*0.6/RECAP（真机经验 RL）、NVIDIA GR00T/Isaac Lab（基础设施+世界动作模型）、DexFlyWheel（学术数据飞轮）。</p>
+<hr>
+<p><strong>主要来源</strong>：</p>
+<ul>
+<li>银河通用：科技日报（2026-02-17）；中国网财经《银河通用发布具身智能全栈成果...》（2026-12-09/10）；新浪财经《银河通用王鹤：具身智能产业竞争重在打通技术与商业闭环》（2026-12-14）；环球时报专访（2026-04-14）</li>
+<li>Physical Intelligence：《π*0.6: a VLA That Learns From Experience》arXiv:2511.14759（RSS 2026）；pi.website 相关博客；OFweek 解读（2026-01）</li>
+<li>NVIDIA：Isaac Lab / GR00T / GR00T-Dreams / Cosmos 相关公开报道；verl-vla、RLinf v0.3 项目页</li>
+<li>DexFlyWheel：NeurIPS 2025 Spotlight，arXiv:2509.23829</li>
+<li>世界模型：1X World Model（2026-01）；DreamDojo（2026-02）；Google DeepMind Genie 3（2025-08）；CSDN/36氪 世界模型盘点（2026）</li>
+<li>智元/宇树：智元 WAIC 2026 智启具身论坛（agibot.com.cn，2026-07）；观点网《风过群山｜宇树科技的「大脑时差」》（2026-12-13）；今日头条《数据成为撬动人形机器人破局的密钥》</li>
+<li>行业报告：中信建投《通用模型入场，机器人系统与产业价值链如何重构？》（2026-12）；国金证券物理 AI 研报（2026-11-02）</li>
+</ul>
+<p><strong>数据说明</strong>：各家 PR 与媒体报道的部分数字（如成功率、训练小时数）未经独立复现，以官方论文/公告为准；本报告不构成投资建议。</p>
+</body></html>
