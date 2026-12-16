@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多用户个人版方案_20261217</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>多用户「个人版」Agent 系统方案（微信入口 + 会话加密）</h1>
+<p><strong>日期：2026年12月17日｜适用：4核8G/80G 服务器，5—8 个个人用户，每人一个独立 AI 助理</strong></p>
+<h2>一、目标与边界</h2>
+<ul>
+<li><strong>定位</strong>：给若干个人用户（同事/亲友）各配一个「个人 AI 助理」——用自己的微信私聊入口、独立工作区、独立记忆/脚本/定时任务。</li>
+<li><strong>不做</strong>：公司级权限体系、共享知识库、UGC 社区（以后要再加）。</li>
+<li><strong>硬要求</strong>：会话内容落盘加密；用户间数据隔离；资源可控。</li>
+</ul>
+<h2>二、总体架构</h2>
+<p><code>`</code></p>
+<p>用户微信 ↔ 微信 iLink 机器人(每人各自绑定)</p>
+<p>↓</p>
+<p>cc-connect（容器内，出站连接，无需公网IP）</p>
+<p>↓</p>
+<p>Agent CLI（Claude Code 等）+ Node/Python + 脚本</p>
+<p>↓</p>
+<p>每用户独立数据卷 /srv/agents/<user>/{workspace,data,config,sessions}</p>
+<p>↓</p>
+<p>LLM API（HTTPS 出站）；加密层包住会话/日志/备份</p>
+<p><code>`</code></p>
+<ul>
+<li><strong>一用户一容器</strong>（Docker + Compose）：共享同一个基础镜像，各自独立数据卷、独立环境变量（API Key、模型、机器人凭证）。</li>
+<li><strong>资源限额</strong>：每容器 <code>mem_limit: 1g</code>、<code>cpus: 1.0</code>；空闲约 150MB，对话干活 +300—500MB；4核8G 建议先开 3—5 个，轻量用户可扩到 6—8 个；磁盘每人限额 5—10G。</li>
+<li><strong>系统</strong>：Linux（Ubuntu 22.04/24.04）比 Windows Server 更适合 Docker 与长期稳定运行。</li>
+</ul>
+<h2>三、目录与配置规范</h2>
+<p><code>`</code></p>
+<p>/srv/agents/</p>
+<p>base/                 # 基础镜像 Dockerfile（cc-connect + agent cli + node + python）</p>
+<p>compose.template.yml  # 模板：每人实例化一份</p>
+<p>users/</p>
+<p>alice/ .env、workspace/、data/、config/</p>
+<p>bob/   ...</p>
+<p>secrets/master.key    # 主密钥（chmod 600，仅 root 可读）</p>
+<p>backups/              # 每日加密备份</p>
+<p><code>`</code></p>
+<ul>
+<li>每个用户 <code>.env</code>：<code>API_KEY</code>、<code>MODEL</code>、微信机器人绑定信息（扫码后由 cc-connect 写入）、<code>USER_ID</code>。</li>
+<li>基础镜像里预置：cc-connect、Claude Code（或对应 agent CLI）、Node、Python、常用工具（git 等），业务脚本放各用户 workspace。</li>
+</ul>
+<h2>四、用户开通流程</h2>
+<p>1. 管理员执行 <code>add-user.sh bob</code>：生成目录、复制模板 compose、创建空卷、启动容器。</p>
+<p>2. 首次启动看日志拿到<strong>二维码</strong>（cc-connect 微信扫码登录）→ 让 bob 用自己的微信扫码 → 绑定成功。</p>
+<p>3. 发消息验证：收到回复 → 完成。</p>
+<p>4. 停用/删除：<code>disable-user.sh</code>（docker stop + 保留卷）或 <code>remove-user.sh</code>（先备份再删卷）。</p>
+<h2>五、会话内容加密（本次重点）</h2>
+<p><strong>目标：服务器磁盘上不留明文对话。</strong></p>
+<p>1. <strong>传输</strong>：全程 HTTPS/TLS（iLink 与 LLM API 均为 TLS）。</p>
+<p>2. <strong>落盘加密</strong>：</p>
+<ul>
+<li>应用层加密：会话消息写盘前用 <strong>AES-256-GCM</strong> 加密；每用户一把数据密钥（由 <code>master.key</code> + 用户 ID 派生，HKDF），主密钥放宿主机 <code>/srv/agents/secrets/master.key</code>（权限 600）。</li>
+<li>更省事的实现：会话库用 <strong>SQLCipher</strong> 整库加密；或容器卷放 LUKS 加密盘。</li>
+<li>覆盖范围：会话记录（sessions 目录/jsonl）、对话日志、导出文件、备份包，<strong>全部加密</strong>。</li>
+<li>运行时内存里是明文，磁盘上只有密文。</li>
+</ul>
+<p>3. <strong>明文只在内存中</strong>：agent 需要在内存里读内容才能推理/调用工具——这是必须接受的边界。</p>
+<p>4. <strong>对外发送</strong>：发给 LLM API 的内容由模型服务商处理——选可信服务商、可脱敏或部分场景换本地模型。</p>
+<p>5. <strong>备份</strong>：每日加密打包（加密后）传到异地/对象存储；主密钥单独离线保管。</p>
+<p>6. <strong>代价</strong>：加密后数据库内不能直接全文检索；个人版可接受（检索在 agent 运行时做）。</p>
+<h2>六、隔离与安全要点</h2>
+<ul>
+<li>容器间不共享卷网络；卷权限仅容器用户可写。</li>
+<li>主密钥与管理员权限分离：拿到服务器 root 才能读到密钥——因此服务器要设强密码/密钥登录、关端口、仅开必要出站。</li>
+<li>不同用户各用各的 LLM API Key，用量与费用可追溯。</li>
+<li>每日巡检：容器状态、内存/磁盘占用、定时任务是否按时跑、备份是否成功。</li>
+</ul>
+<h2>七、分步实施路线（约 1—2 天一次性搭建）</h2>
+<table>
+<tr><th>步骤</th><th>内容</th><th>验收</th></tr>
+<tr><td>D1</td><td>准备 Linux 机器 + 装 Docker；写好基础镜像与 compose 模板</td><td>能起一个容器</td></tr>
+<tr><td>D2</td><td>首用户试点：扫码绑定、发消息、跑定时任务</td><td>能正常对话与提醒</td></tr>
+<tr><td>D3</td><td>加加密层：会话 AES 加密落盘 + SQLCipher/卷加密 + 备份脚本</td><td>磁盘上检索不到明文对话</td></tr>
+<tr><td>D4</td><td>用户管理脚本（add/disable/backup/配额）</td><td>一条命令开一个新用户</td></tr>
+<tr><td>D5</td><td>扩到 3—5 人观察一周，再决定是否升配（4核8G→8核16G 更从容）</td><td>内存/磁盘稳定、无掉线</td></tr>
+</table>
+<h2>八、成本与风险</h2>
+<ul>
+<li><strong>服务器</strong>：4核8G/80G 够 3—5 人；自购小主机/塔式服务器一次性投入低，或云主机按月付。</li>
+<li><strong>模型费用</strong>：各用户按 token 计费，自理或设上限。</li>
+<li><strong>风险</strong>：①微信 iLink 机器人属非官方桥接，可能限流/需重新扫码；②单机单点——断电、硬盘坏，<strong>备份必须做</strong>；③主密钥泄露即全破，注意权限；④生成内容合规责任在各自用户。</li>
+<li><strong>不建议做的</strong>：端到端加密（与 agent 服务端处理矛盾）、一开始就做多租户管理后台。</li>
+</ul>
+<h2>九、结论</h2>
+<p>多用户个人版的核心就三句话：<strong>一人一容器隔离、会话加密落盘、管理员一套脚本管开通/停用/备份</strong>。4核8G/80G 先带 3—5 个用户，跑稳了再扩容；加密做好后，管理员和磁盘都看不到明文对话，但给模型 API 的内容仍按服务商规则处理。</p>
+</body></html>
