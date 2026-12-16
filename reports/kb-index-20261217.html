@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知识库向量与全文索引做法_20261217</title>
+<style>
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;max-width:860px;margin:0 auto;padding:20px;color:#222}
+h1{border-bottom:2px solid #2c6;border-bottom-color:#c0392b;padding-bottom:8px}
+h2{margin-top:28px;border-left:4px solid #c0392b;padding-left:10px}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#f5f5f5}
+code{background:#f4f4f4;padding:2px 5px;border-radius:3px}
+hr{border:0;border-top:1px solid #eee;margin:24px 0}
+a{color:#c0392b}
+</style></head><body>
+<h1>制度知识库：向量索引与全文索引怎么做</h1>
+<p><strong>日期：2026年12月17日｜场景：公司历年有效制度文件 + agent 供全员检索</strong></p>
+<h2>一、总思路：双路检索 → 融合 → 重排 → 过滤 → 引用</h2>
+<p>制度问答要查得准，单靠向量（语义）或单靠关键词都不够：</p>
+<ul>
+<li>向量检索擅长「意思相近」，但会漏掉精确的文号、条款号；</li>
+<li>全文检索擅长精确词（如「房金〔2024〕12号」「第 27 条」），但不懂同义改写。</li>
+</ul>
+<p>所以标准做法是<strong>混合检索</strong>：两路各取 top-k，融合排序后取精华段落交给模型生成答案，并附原文出处。</p>
+<h2>二、第一步：入库处理（两路共用）</h2>
+<p>1. 解析：PDF/Word/扫描件（扫描件先 OCR）；保留标题层级、条款编号、表格。</p>
+<p>2. 切块（chunking）：每块 300—800 字、重叠 10%—15%；按章节/条款切，别把一条制度切两半；每块带元数据。</p>
+<p>3. 元数据字段：文档名、文号、发文日期、生效日期、失效/废止状态、被替代关系、适用部门、密级、来源文件。</p>
+<p>4. 向量化：用 embedding 模型（中文可用 bge-m3、Qwen-Embedding 或云厂商向量模型）把每块转成 1024/1536 维向量。</p>
+<h2>三、向量索引</h2>
+<ul>
+<li>存储选型（按规模）：</li>
+<li>小团队首选 <strong>PostgreSQL + pgvector</strong>：向量、元数据、权限放在一张表，SQL 直接过滤，运维简单；</li>
+<li>规模大了用 Milvus / Qdrant / Elasticsearch 向量字段 / 云托管向量库。</li>
+<li>索引类型：HNSW（查询快、内存多）或 IVF；百万级以下直接用 HNSW，默认参数即可。</li>
+<li>查询：问题向量化 → 取相似度 top 10—20，并先按元数据过滤（只查当前有效、本部门可看、密级不超限）。</li>
+<li>注意：向量只做召回，不做最终判定——后面还有融合与重排。</li>
+</ul>
+<h2>四、全文索引</h2>
+<ul>
+<li>引擎选型：Elasticsearch / OpenSearch（功能全、重）；Meilisearch（轻、自带中文分词）；或 PostgreSQL + zhparser 分词 + tsvector(GIN 索引)。</li>
+<li>中文要分词（IK/jieba/zhparser），否则查「公积金贷款」会切不好。</li>
+<li>排序用 BM25；给文号、条款号加精确匹配加权（如 <code>文号:房金〔2024〕12号</code>）。</li>
+<li>可加同义词表（「三会一课」↔「三会一课制度」等）和错别字容错。</li>
+</ul>
+<h2>五、混合检索与答案生成</h2>
+<p>1. 向量 top 10—20 + 全文 top 10—20；</p>
+<p>2. 用 RRF（倒数排名融合）合并两路名次，或按权重加权；再叠加元数据过滤（有效性/部门/密级）；</p>
+<p>3. 用 rerank 模型（如 bge-reranker）精排，取 top 5—8 块；</p>
+<p>4. 把片段+问题交给大模型生成回答，<strong>强制每个结论带引用</strong>（文件名+条款号），没命中就说没找到；</p>
+<p>5. 可选：答案里附原文件链接，方便点开原文。</p>
+<h2>六、权限过滤怎么做</h2>
+<ul>
+<li>检索前：在 SQL/索引查询里带过滤条件（<code>status='有效' AND department IN (...) AND secrecy <= 用户级别</code>），不让无权限片段进入上下文；</li>
+<li>检索后：对结果再做一次权限校验兜底；</li>
+<li>agent 不直接读原文件目录，只通过检索接口拿片段，从源头防越权。</li>
+</ul>
+<h2>七、更新与运维</h2>
+<ul>
+<li>每个文档有文档 id：更新制度时，删掉该文档旧的全部块→重新解析入库→更新元数据（旧文标志替代关系）；</li>
+<li>每日增量同步新增/修改文件，每周全量校对一次；</li>
+<li>建 30—100 条真实问答评测集，定期测「命中率+引用准确率」，坏例回流调优（切块大小、权重、词表）。</li>
+</ul>
+<h2>八、小团队最小落地（4核8G 服务器即可）</h2>
+<ul>
+<li>PostgreSQL + pgvector 管向量与元数据；</li>
+<li>全文先用 PG 分词/ tsvector 或上轻量 Meilisearch；</li>
+<li>一段 Python 入库脚本（解析→切块→向量化→入库），一个检索接口给 agent 调用；</li>
+<li>起步只放现行有效制度、把元数据（部门/密级/有效性）打好，比追求大而全更重要。</li>
+</ul>
+</body></html>
