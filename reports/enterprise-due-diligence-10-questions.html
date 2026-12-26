@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>企业尽调十问纸（客户经理填报版）</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm 9mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif; color: #111; font-size: 9.4pt; line-height: 1.42; }
+  .sheet { width: 100%; max-width: 192mm; margin: 0 auto; }
+  h1 { font-size: 16pt; margin: 0 0 2mm; letter-spacing: .5pt; }
+  .sub { font-size: 8pt; color: #555; margin-bottom: 2mm; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2mm 4mm; border: 1px solid #333; padding: 2mm 3mm; margin-bottom: 2mm; font-size: 8.8pt; }
+  .meta div { white-space: nowrap; overflow: hidden; }
+  .line { display: inline-block; border-bottom: 1px solid #333; min-width: 24mm; height: 3.4mm; vertical-align: bottom; }
+  .note { font-size: 7.8pt; color: #333; background: #f4f4f4; border-left: 2.5pt solid #333; padding: 1.5mm 2.5mm; margin-bottom: 2mm; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm 2.2mm; }
+  .q { border: 0.7pt solid #555; border-radius: 1.2mm; padding: 1.6mm 2mm 1.4mm; break-inside: avoid; }
+  .qh { display: flex; align-items: baseline; gap: 1.2mm; margin-bottom: .8mm; }
+  .num { display: inline-flex; width: 5.2mm; height: 5.2mm; border-radius: 50%; background: #1f3a5f; color: #fff; font-size: 8.2pt; font-weight: 700; align-items: center; justify-content: center; flex: none; }
+  .tag { font-size: 7pt; color: #1f3a5f; border: 0.5pt solid #1f3a5f; border-radius: 2mm; padding: 0 1mm; white-space: nowrap; }
+  .qt { font-weight: 700; font-size: 9.2pt; }
+  .prompts { margin: 0 0 .8mm; padding-left: 3.2mm; }
+  .prompts li { margin: .15mm 0; }
+  .ev { font-size: 7.6pt; color: #444; margin-top: .6mm; }
+  .risk { font-size: 7.4pt; color: #7a1f1f; margin-top: .6mm; }
+  .risk span { white-space: nowrap; margin-right: 1.5mm; }
+  .bottom { margin-top: 2mm; border-top: 1.2pt solid #333; padding-top: 1.5mm; break-inside: avoid; }
+  .redlines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5mm; margin-bottom: 1.4mm; }
+  .redline { border: 0.9pt solid #7a1f1f; padding: 1mm 2mm; font-size: 8.3pt; }
+  .redline b { color: #7a1f1f; }
+  .concl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5mm 4mm; font-size: 8.3pt; margin-bottom: 1.4mm; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; font-size: 8.2pt; margin-bottom: 1.2mm; }
+  .attach { font-size: 7.3pt; color: #333; line-height: 1.45; }
+  .foot { font-size: 6.8pt; color: #777; text-align: right; margin-top: 1mm; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>企业尽调“十问纸”<span style="font-size:9pt;font-weight:400;color:#555;">（客户经理填报版）</span></h1>
+  <div class="sub">每问先写结论，再填关键数据与证据编号；不确定写“待核实”，不要留空；带 ★ 为必须核实项；附件按编号附后。</div>
+
+  <div class="meta">
+    <div>客户名称：<span class="line" style="min-width:42mm;"></span></div>
+    <div>统一社会信用代码：<span class="line" style="min-width:40mm;"></span></div>
+    <div>所属行业：<span class="line" style="min-width:24mm;"></span> 区域：<span class="line" style="min-width:22mm;"></span></div>
+    <div>走访日期：<span class="line" style="min-width:22mm;"></span> 客户经理：<span class="line" style="min-width:22mm;"></span></div>
+    <div>协办/风险经理：<span class="line" style="min-width:36mm;"></span></div>
+    <div>填报版本：V1.0　　本次授信/项目：<span class="line" style="min-width:26mm;"></span></div>
+  </div>
+
+  <div class="note"><b>用法：</b>① 先看“十问”形成企业画像；② 每问用 1–2 句话写结论，关键数据填在线上或附页；③ 风险信号有则勾选并在备注说明；④ “待核实”事项列入补充清单；⑤ 底部三条红线、风险等级、建议必须填写。</div>
+
+  <div class="grid">
+    <div class="q">
+      <div class="qh"><span class="num">1</span><span class="tag">机构</span><span class="qt">企业是谁、股权和治理是否清晰？</span></div>
+      <ul class="prompts">
+        <li>成立时间/注册资本/实缴；股东及持股；实际控制人（穿透至自然人/国资）；董监高；分支机构；员工人数。</li>
+        <li>是否正常经营？有无代持、频繁股权变更、国资/外资背景、改制遗留？</li>
+      </ul>
+      <div class="ev">证据：营业执照、章程、工商股权截图、访谈记录。</div>
+      <div class="risk">风险信号：<span>□壳公司</span><span>□股权代持</span><span>□实控人不清晰</span><span>□频繁变更</span><span>□治理缺陷</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">2</span><span class="tag">客户</span><span class="qt">和谁做生意、客户集中吗？</span></div>
+      <ul class="prompts">
+        <li>主营产品/服务及收入构成；前五大客户/供应商及占比；账期/结算方式；终端市场；政府/国企客户占比。</li>
+        <li>是否有长期合同？客户稳定性？回款是否依赖单一客户？</li>
+      </ul>
+      <div class="ev">证据：销售/采购合同、发票、流水、财报附注、客户访谈。</div>
+      <div class="risk">风险信号：<span>□前五大客户&gt;50%</span><span>□关联客户</span><span>□回款依赖单一客户</span><span>□无合同</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">3</span><span class="tag">关系</span><span class="qt">和谁有关系、风险会不会传染？</span></div>
+      <ul class="prompts">
+        <li>股权穿透至最终受益人；一致行动人；关联企业/集团；担保/互保/共同债务人；关联交易；资金占用/拆借；对外投资。</li>
+        <li>是否与股东/实控人/关联方有大额资金往来？</li>
+      </ul>
+      <div class="ev">证据：股权结构图、征信、担保合同、审计关联方披露、司法信息。</div>
+      <div class="risk">风险信号：<span>□隐性关联</span><span>□互保</span><span>□大额资金占用</span><span>□关联交易占比高</span><span>□集团风险传染</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">4</span><span class="tag">财务</span><span class="qt">赚不赚钱、还得起吗？</span></div>
+      <ul class="prompts">
+        <li>近三年及一期：营收、净利、经营现金流、资产负债率、有息负债、对外担保、应收/存货/其他应收、纳税。</li>
+        <li>审计意见？收入/利润与流水、纳税是否匹配？短贷长投？表外负债？</li>
+      </ul>
+      <div class="ev">证据：审计报告、财务报表、纳税申报、银行流水、征信。</div>
+      <div class="risk">风险信号：<span>□经营现金流为负</span><span>□应收/存货异常</span><span>□其他应收占款</span><span>□表外负债</span><span>□频繁换审计</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">5</span><span class="tag">产品</span><span class="qt">靠什么产品/技术赚钱、有没有壁垒？</span></div>
+      <ul class="prompts">
+        <li>主要产品/服务、产能/利用率、毛利率、资质牌照、研发/专利、核心客户认证、行业地位。</li>
+        <li>产品是否单一？技术是否落后？产能是否过剩？</li>
+      </ul>
+      <div class="ev">证据：业务介绍、合同、产能数据、资质证书、专利、行业报告、访谈。</div>
+      <div class="risk">风险信号：<span>□产品单一</span><span>□技术落后</span><span>□产能过剩</span><span>□资质缺失</span><span>□毛利率异常</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">6</span><span class="tag">协议</span><span class="qt">签了什么、有什么约束？</span></div>
+      <ul class="prompts">
+        <li>重大采购/销售/租赁/施工/特许经营合同；借款/担保/抵押合同；投资协议/对赌/回购；政府购买/补贴；劳动合同/竞业。</li>
+        <li>合同金额、期限、履约条件、违约责任、排他条款？</li>
+      </ul>
+      <div class="ev">证据：合同台账、法律意见、审计、访谈、产权交易文件。</div>
+      <div class="risk">风险信号：<span>□抽屉协议</span><span>□对赌/回购</span><span>□租金/收入确认异常</span><span>□政府补贴依赖</span><span>□合同主体不适格</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">7</span><span class="tag">交易</span><span class="qt">钱怎么流、和收入对不对得上？</span></div>
+      <ul class="prompts">
+        <li>主要银行账户；近12个月流水；收付款与收入/采购匹配；纳税/海关；关联方资金往来；大额/异常交易；票据/保理/民间借贷。</li>
+        <li>是否有个人卡收款？资金空转？频繁非经营性往来？</li>
+      </ul>
+      <div class="ev">证据：银行流水、纳税申报、发票、海关、征信、审计。</div>
+      <div class="risk">风险信号：<span>□流水与收入不匹配</span><span>□大额个人卡</span><span>□关联方占款</span><span>□频繁非经营性往来</span><span>□民间借贷</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">8</span><span class="tag">状态</span><span class="qt">现在有没有风险？</span></div>
+      <ul class="prompts">
+        <li>存续状态/经营异常；诉讼/被执行/失信；股权冻结；行政处罚（税务/环保/安全）；征信逾期/五级分类；负面舆情。</li>
+        <li>实控人/股东是否有风险？是否多头借贷？</li>
+      </ul>
+      <div class="ev">证据：企业信用信息公示系统、执行信息公开网、裁判文书网、信用中国、征信、舆情。</div>
+      <div class="risk">风险信号：<span>□被执行/失信</span><span>□经营异常</span><span>□股权冻结</span><span>□逾期/多头借贷</span><span>□重大处罚/负面舆情</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">9</span><span class="tag">资源</span><span class="qt">有什么资产、值多少钱、能变现吗？</span></div>
+      <ul class="prompts">
+        <li>土地/房产/设备/在建工程/存货/知识产权/牌照/项目；权属、抵押/查封、占用、评估值、变现能力。</li>
+        <li>土地是出让还是划拨？有无被占用/历史遗留？设备是否专用？</li>
+      </ul>
+      <div class="ev">证据：不动产权证、评估报告、盘点表、审计、抵押登记、现场照片。</div>
+      <div class="risk">风险信号：<span>□权属瑕疵</span><span>□划拨/出让问题</span><span>□被占用/查封</span><span>□评估高估</span><span>□专用设备难变现</span></div>
+    </div>
+
+    <div class="q">
+      <div class="qh"><span class="num">10</span><span class="tag">参数 / 还款</span><span class="qt">受什么外部约束、拿什么还钱？</span></div>
+      <ul class="prompts">
+        <li>行业周期/政策/区域/监管红线（涉农、隐债、房地产）；税率/补贴/环保安全标准。</li>
+        <li>第一还款来源：经营现金流/项目现金流/租金/收费；第二还款来源：担保/抵押/股东支持；压力测试：收入-10%、成本+10%、利率+100bp。</li>
+      </ul>
+      <div class="ev">证据：行业报告、政策文件、可研/现金流测算、担保文件、评估报告。</div>
+      <div class="risk">风险信号：<span>□行业下行</span><span>□政策退坡</span><span>□触碰监管红线</span><span>□第一还款来源不足</span><span>□担保覆盖不足</span></div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="redlines">
+      <div class="redline"><b>红线一·涉农：</b>□是 □否 □待核实</div>
+      <div class="redline"><b>红线二·隐债：</b>□是 □否 □待核实</div>
+      <div class="redline"><b>红线三·房地产：</b>□是 □否 □待核实</div>
+    </div>
+    <div class="concl">
+      <div>风险等级：□正常 □关注 □次级 □可疑 □损失</div>
+      <div>建议：□准入 □补充材料 □压降/退出 □上报</div>
+      <div>核心结论（一句话）：<span class="line" style="min-width:70mm;"></span></div>
+      <div>待核实事项：<span class="line" style="min-width:80mm;"></span></div>
+    </div>
+    <div class="sign">
+      <div>客户经理签字/日期：<span class="line" style="min-width:28mm;"></span></div>
+      <div>风险经理签字/日期：<span class="line" style="min-width:28mm;"></span></div>
+      <div>支行负责人签字/日期：<span class="line" style="min-width:28mm;"></span></div>
+    </div>
+    <div class="attach"><b>附件清单（按编号附后）：</b>1 营业执照/章程　2 股权结构图　3 审计报告/报表　4 纳税/流水　5 征信　6 合同/租赁　7 产权/评估　8 项目批文　9 诉讼/处罚查询　10 其他</div>
+    <div class="foot">企业尽调十问纸 · 内部工作底稿 · 以实地核查与正式文件为准</div>
+  </div>
+</div>
+</body>
+</html>
